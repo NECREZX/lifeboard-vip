@@ -285,16 +285,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
     return 'rounded-t-[40px] sm:rounded-t-[40px] rounded-b-none';
   }, [settings?.cardRadius]);
 
-  const enclosingCardBgClass = useMemo(() => {
-    if (settings?.uiStyle === 'clay') {
-      return 'clay-panel border-t sm:border border-slate-200/60 dark:border-slate-800';
-    } else if (settings?.uiStyle === 'glass') {
-      return 'bg-white/90 dark:bg-[#121212]/90 backdrop-blur-md border-t sm:border border-slate-200/60 dark:border-slate-800/80 shadow-none';
-    } else if (settings?.uiStyle === 'minimal') {
-      return 'bg-white dark:bg-[#121212] border-t sm:border border-slate-200 dark:border-slate-800 shadow-none';
-    }
-    return 'bg-white dark:bg-[#121212] border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-none';
-  }, [settings?.uiStyle]);
+  const enclosingCardBgClass = 'bg-white dark:bg-[#121212] border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-none';
 
   // Profile Edit Modal State
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
@@ -652,7 +643,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                 </div>
 
                 {/* Grid of Icons for selected tab */}
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-100 dark:border-slate-800/80 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl bg-white dark:bg-slate-900/30">
                   {walletIconTab === 'klasik' ? (
                     CLASSIC_WALLET_ICONS.map(item => (
                       <button
@@ -662,7 +653,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                         className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer gap-1.5 ${
                           walletFormIcon === item.id
                             ? 'border-indigo-600 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-indigo-500/30 font-bold'
-                            : 'border-slate-200/60 dark:border-slate-800 bg-white/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-300'
+                            : 'border-slate-200/60 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         <div className="w-8 h-8 flex items-center justify-center shrink-0">
@@ -683,7 +674,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                         className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer gap-1.5 ${
                           walletFormIcon === b.id
                             ? 'border-indigo-600 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-indigo-500/30 font-bold'
-                            : 'border-slate-200/60 dark:border-slate-800 bg-white/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-300'
+                            : 'border-slate-200/60 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         <div className="w-8 h-8 flex items-center justify-center shrink-0">
@@ -739,7 +730,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                 </div>
 
                 {/* Custom Color Hex Tool like in Kustomisasi Umum */}
-                <div className="mt-1 p-2.5 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="mt-1 p-2.5 bg-white dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div className="relative w-8 h-8 rounded-lg overflow-hidden border-2 border-white dark:border-slate-800 shadow-xs shrink-0">
                       <input 
@@ -1104,7 +1095,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-100 dark:border-slate-800/80 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl bg-white dark:bg-slate-900/30">
                   {EXPENSE_CATEGORY_ICONS.map(item => (
                     <button 
                       key={item.id} 
@@ -1114,7 +1105,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                       className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer gap-1 ${
                         categoryFormIcon === item.id 
                           ? 'border-indigo-600 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-indigo-500/30 font-bold' 
-                          : 'border-slate-200/60 dark:border-slate-800 bg-white/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-400'
+                          : 'border-slate-200/60 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       <IconRenderer name={item.id} className="w-5 h-5" />
@@ -1242,7 +1233,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-100 dark:border-slate-800/80 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl bg-white dark:bg-slate-900/30">
                   {INCOME_SOURCE_ICONS.map(item => (
                     <button 
                       key={item.id} 
@@ -1252,7 +1243,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                       className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition cursor-pointer gap-1 ${
                         sourceFormIcon === item.id 
                           ? 'border-indigo-600 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-indigo-500/30 font-bold' 
-                          : 'border-slate-200/60 dark:border-slate-800 bg-white/70 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-400'
+                          : 'border-slate-200/60 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       <IconRenderer name={item.id} className="w-5 h-5" />
@@ -1545,7 +1536,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     }}
                     className={`p-2 rounded-xl border text-center flex flex-col items-center gap-1 select-none focus:outline-none cursor-pointer transition-all ${
                       isSelected 
-                        ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/80 font-bold shadow-xs scale-102' 
+                        ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/80 font-bold shadow-xs scale-102' 
                         : 'border-slate-100 dark:border-slate-900 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
                     }`}
                     title={p.description || p.label}
@@ -1572,7 +1563,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </div>
 
             {/* Custom Color Picker & Direct Hex Input */}
-            <div className="p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="p-3 bg-white dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div 
                   className="relative w-9 h-9 rounded-xl overflow-hidden border-2 border-white dark:border-slate-700 shadow-xs shrink-0 cursor-pointer group"
@@ -1662,7 +1653,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     }}
                     className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all flex flex-col justify-between gap-2 select-none ${
                       isSelected
-                        ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/80 font-bold shadow-xs scale-[1.02]'
+                        ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/80 font-bold shadow-xs scale-[1.02]'
                         : 'border-slate-100 dark:border-slate-900 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
                     }`}
                   >
@@ -1871,7 +1862,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                             ? 'clay-panel border-indigo-500 font-bold shadow-md scale-[1.02]'
                             : s.id === 'glass' 
                               ? 'glass-panel border-indigo-500/80 font-bold shadow-xs scale-[1.02]' 
-                              : 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs scale-[1.02]')
+                              : 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs scale-[1.02]')
                         : (s.id === 'clay'
                             ? 'clay-button border-slate-200 dark:border-slate-800'
                             : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900')
@@ -1908,7 +1899,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     onClick={() => setSettings && setSettings({ ...settings, cardStyle: c.id as CardStyle })}
                     className={`p-3 ${optionRadius} border text-left cursor-pointer ${
                       isActive 
-                        ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs' 
+                        ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs' 
                         : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                     }`}
                   >
@@ -1940,7 +1931,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     onClick={() => setSettings && setSettings({ ...settings, cardRadius: c.id as CardRadius })}
                     className={`p-3 ${optionRadius} border text-left cursor-pointer ${
                       isActive 
-                        ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs' 
+                        ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs' 
                         : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                     }`}
                   >
@@ -1972,7 +1963,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     onClick={() => setSettings && setSettings({ ...settings, tableStyle: t.id as TableStyle })}
                     className={`p-3 ${optionRadius} border text-left cursor-pointer ${
                       isActive 
-                        ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs' 
+                        ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs' 
                         : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                     }`}
                   >

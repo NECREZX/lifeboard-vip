@@ -379,14 +379,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           metricCardRadiusClass = "rounded-3xl sm:rounded-[32px]";
         }
 
-        let enclosingCardBgClass = "bg-white dark:bg-[#121212] border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-none";
-        if (settings?.uiStyle === 'clay') {
-          enclosingCardBgClass = "clay-panel border-t sm:border border-slate-200/60 dark:border-slate-800 shadow-none";
-        } else if (settings?.uiStyle === 'glass') {
-          enclosingCardBgClass = "bg-white/90 dark:bg-[#121212]/90 backdrop-blur-md border-t sm:border border-slate-200/60 dark:border-slate-800/80 shadow-none";
-        } else if (settings?.uiStyle === 'minimal') {
-          enclosingCardBgClass = "bg-white dark:bg-[#121212] border-t sm:border border-slate-200 dark:border-slate-800 shadow-none";
-        }
+        const enclosingCardBgClass = "bg-white dark:bg-[#121212] border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-none";
 
         let metricCardBgClass = "bg-white dark:bg-slate-900 ";
         if (settings?.uiStyle === 'clay') {

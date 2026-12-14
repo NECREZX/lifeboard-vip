@@ -100,13 +100,7 @@ export default function NotificationPanel({
           id="notification-dropdown-panel"
         >
           {/* Header */}
-          <div className={`p-3.5 px-4 border-b flex items-center justify-between transition-all ${
-            uiStyle === 'clay'
-              ? 'bg-slate-100/60 dark:bg-slate-900/40 border-white/40 dark:border-white/10'
-              : uiStyle === 'glass'
-                ? 'bg-white/20 dark:bg-slate-900/30 backdrop-blur-md border-white/40 dark:border-white/10'
-                : 'bg-slate-50/50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-800'
-          }`}>
+          <div className="p-3.5 px-4 border-b flex items-center justify-between transition-all bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <h3 className="font-extrabold text-sm text-slate-950 dark:text-white">Notifikasi</h3>
               {unreadCount > 0 && (
@@ -156,8 +150,8 @@ export default function NotificationPanel({
                     onClick={handleViewAllClick}
                     className={`p-3.5 flex items-start gap-3 transition-colors duration-200 relative cursor-pointer ${
                       n.isRead 
-                        ? 'bg-transparent hover:bg-white/30 dark:hover:bg-white/5' 
-                        : (uiStyle === 'glass' ? 'bg-white/40 dark:bg-white/10 hover:bg-white/60 dark:hover:bg-white/15' : 'bg-slate-50/70 dark:bg-slate-800/20')
+                        ? 'bg-white hover:bg-slate-50 dark:bg-transparent dark:hover:bg-white/5' 
+                        : 'bg-white hover:bg-slate-50 dark:bg-slate-800/20'
                     }`}
                   >
                     {/* Unread blue dot */}
@@ -192,18 +186,10 @@ export default function NotificationPanel({
           </div>
 
           {/* Footer with "Lihat Semua" Redirect */}
-          <div className={`p-3 border-t flex flex-col gap-2 transition-all ${
-            uiStyle === 'glass'
-              ? 'bg-white/20 dark:bg-slate-900/30 backdrop-blur-md border-white/40 dark:border-white/10'
-              : 'bg-slate-50/80 dark:bg-slate-900/80 border-slate-100 dark:border-slate-800'
-          }`}>
+          <div className="p-3 border-t flex flex-col gap-2 transition-all bg-white dark:bg-slate-900/80 border-slate-100 dark:border-slate-800">
             <button
               onClick={handleViewAllClick}
-              className={`w-full py-2 px-3.5 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer ${
-                uiStyle === 'glass'
-                  ? 'bg-white/80 dark:bg-slate-800/90 text-slate-900 dark:text-white hover:bg-white dark:hover:bg-slate-700 border border-white/60 dark:border-white/10'
-                  : 'bg-slate-900 text-white dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700'
-              }`}
+              className="w-full py-2 px-3.5 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer bg-slate-900 text-white dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700"
               id="notif-dropdown-view-all-btn"
             >
               <span>Lihat Semua Notifikasi</span>

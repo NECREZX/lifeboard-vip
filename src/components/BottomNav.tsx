@@ -267,7 +267,7 @@ export default function BottomNav({
             id="bottom-dock-nav"
             aria-label="Navigasi Utama"
             className={`pointer-events-auto flex-1 h-[58px] sm:h-[64px] ${dockRadiusClass} grid grid-cols-4 items-center px-1.5 sm:px-3 ${
-              isDarkMode ? 'bg-[#1e1e20]/95' : 'bg-white/95'
+              isDarkMode ? 'bg-[#1e1e20]' : 'bg-white'
             }`}
             style={{
               border: isDarkMode

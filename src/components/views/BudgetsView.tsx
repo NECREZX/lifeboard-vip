@@ -859,9 +859,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
           <div className={`relative w-full max-w-lg mx-auto rounded-t-[28px] sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[78vh] sm:h-[560px] max-h-[85vh] sm:max-h-[80vh] border-t sm:border border-slate-200/90 dark:border-slate-800 ${
             uiStyle === 'clay'
               ? 'clay-card'
-              : uiStyle === 'glass'
-                ? 'glass-card'
-                : 'bg-white dark:bg-slate-900'
+              : 'bg-white dark:bg-slate-900'
           }`}>
             {/* Mobile Sheet Drag Indicator */}
             <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mt-2.5 mb-1 sm:hidden shrink-0" />

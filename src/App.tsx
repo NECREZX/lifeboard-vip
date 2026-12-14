@@ -2206,7 +2206,7 @@ export default function App() {
     } else if (settings.uiStyle === 'glass') {
       cls += "glass-panel ";
     } else if (settings.uiStyle === 'minimal') {
-      cls += "bg-transparent dark:bg-transparent border-0 border-b border-slate-200 dark:border-slate-800 shadow-none ";
+      cls += "bg-white dark:bg-slate-900 border-0 border-b border-slate-200 dark:border-slate-800 shadow-none ";
     } else {
       // Modern Slate style
       cls += "bg-white dark:bg-slate-900 ";
@@ -2293,25 +2293,25 @@ export default function App() {
 
     if (settings.uiStyle === 'clay') {
       return isDark
-        ? 'bg-[#182030] border-t border-slate-800/40 shadow-inner'
-        : 'bg-[#eef2f6] border-t border-white/60 shadow-inner';
+        ? 'bg-[#121212] border-t border-slate-800/40'
+        : 'bg-white border-t border-slate-200/80';
     }
 
     if (settings.uiStyle === 'glass') {
       return isDark
-        ? 'bg-slate-950/80 backdrop-blur-xl border-t border-slate-800/30'
-        : 'bg-slate-50/80 backdrop-blur-xl border-t border-white/60';
+        ? 'bg-[#121212] border-t border-slate-800/30'
+        : 'bg-white border-t border-slate-200/80';
     }
 
     if (settings.uiStyle === 'minimal') {
-      return isDark ? 'bg-slate-950' : 'bg-slate-50';
+      return isDark ? 'bg-[#121212]' : 'bg-white';
     }
 
     // Modern Slate (default)
     if (isDark) {
-      return 'bg-slate-950';
+      return 'bg-[#121212]';
     } else {
-      return 'bg-slate-50';
+      return 'bg-white';
     }
   };
 
@@ -3146,7 +3146,7 @@ export default function App() {
                         onClick={() => setSettings({ ...settings, themeColor: 'custom', customAccentColor: p.hex })}
                         className={`p-2 rounded-xl border text-center transition flex flex-col items-center gap-1 select-none focus:outline-none cursor-pointer ${
                           isSelected 
-                            ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs scale-102' 
+                            ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs scale-102' 
                             : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                         }`}
                         title={p.label}
@@ -3173,7 +3173,7 @@ export default function App() {
                 </div>
 
                 {/* Color Picker & Hex Input */}
-                <div className="p-3 bg-slate-50 dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="p-3 bg-white dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div 
                       className="relative w-9 h-9 rounded-xl overflow-hidden border-2 border-white dark:border-slate-700 shadow-xs shrink-0 cursor-pointer group"
@@ -3254,7 +3254,7 @@ export default function App() {
                                 ? 'clay-panel border-indigo-500 font-bold shadow-md'
                                 : s.id === 'glass' 
                                   ? 'glass-panel border-indigo-500/80 font-bold shadow-md' 
-                                  : 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm')
+                                  : 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm')
                             : (s.id === 'clay'
                                 ? 'clay-button border-slate-200 dark:border-slate-800'
                                 : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900')
@@ -3290,7 +3290,7 @@ export default function App() {
                         onClick={() => setSettings({ ...settings, cardStyle: c.id as CardStyle })}
                         className={`p-3 rounded-xl border text-left transition select-none focus:outline-none ${
                           isActive 
-                            ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm' 
+                            ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm' 
                             : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                         }`}
                       >
@@ -3318,7 +3318,7 @@ export default function App() {
                         onClick={() => setSettings({ ...settings, cardRadius: c.id as CardRadius })}
                         className={`p-3 rounded-xl border text-left transition select-none focus:outline-none ${
                           isActive 
-                            ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm' 
+                            ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm' 
                             : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                         }`}
                       >
@@ -3346,7 +3346,7 @@ export default function App() {
                         onClick={() => setSettings({ ...settings, tableStyle: t.id as TableStyle })}
                         className={`p-3 rounded-xl border text-left transition select-none focus:outline-none ${
                           isActive 
-                            ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm' 
+                            ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-sm' 
                             : 'border-slate-100 dark:border-slate-900 hover:border-slate-200 dark:hover:border-slate-800 bg-white dark:bg-slate-900'
                         }`}
                       >

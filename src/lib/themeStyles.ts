@@ -199,7 +199,7 @@ export function getFilterButtonClass(
   }
 
   if (uiStyle === 'glass') {
-    return `relative flex items-center justify-between gap-1.5 px-3 py-2 ${radius} transition-all min-w-0 overflow-hidden bg-white/70 dark:bg-slate-900/70 backdrop-blur-md border border-white/60 dark:border-slate-700/60 shadow-xs text-slate-800 dark:text-slate-100`;
+    return `relative flex items-center justify-between gap-1.5 px-3 py-2 ${radius} transition-all min-w-0 overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 shadow-xs text-slate-800 dark:text-slate-100`;
   }
 
   if (uiStyle === 'minimal') {
@@ -235,7 +235,7 @@ export function getInputClass(settings?: Partial<UserSettings>): string {
   }
 
   if (uiStyle === 'minimal') {
-    return `bg-transparent border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 ${radius}`;
+    return `bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 ${radius}`;
   }
 
   return `bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-100 ${radius}`;
@@ -312,7 +312,7 @@ export function getButtonClass(
     if (variant === 'primary') {
       return `bg-indigo-600 text-white shadow-xs ${radius} font-bold transition-all active:scale-95 cursor-pointer`;
     }
-    return `bg-white/60 dark:bg-slate-800/60 hover:bg-white/80 dark:hover:bg-slate-800 border border-white/50 dark:border-slate-700/50 text-slate-700 dark:text-slate-200 ${radius} transition-all active:scale-95 cursor-pointer`;
+    return `bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 ${radius} transition-all active:scale-95 cursor-pointer`;
   }
 
   if (uiStyle === 'minimal') {
