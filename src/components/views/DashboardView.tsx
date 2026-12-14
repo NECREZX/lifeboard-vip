@@ -224,7 +224,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="flex flex-col" id="view-dashboard">
       {/* 1. Hero Banner: Total Saldo Utama (Identik & Sejajar 100% dengan Pengaturan, Tambah Data & Lifeboard AI) */}
       <div 
-        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-2.5 sm:pt-2 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
+        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-1.5 sm:pt-1 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
         style={{
           backgroundColor: activeThemeColor,
           color: contrastColor
@@ -277,7 +277,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Saldo Display Row: Nominal Total Saldo Utama */}
-          <div className="mt-1 sm:mt-0.5 flex items-center justify-between gap-3">
+          <div className="mt-3.5 sm:mt-2 lg:mt-2.5 flex items-center justify-between gap-3">
             <div className="relative inline-flex items-center min-w-0">
               <h2 
                 className={`text-2xl xs:text-[28px] sm:text-3xl lg:text-[34px] font-black tracking-tight leading-none font-mono text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-opacity duration-150 truncate ${
@@ -299,7 +299,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           {/* Bottom Banner Row: Rekap Bulanan (Kiri) + Admin & Mata (Kanan sejajar) */}
-          <div className="mt-1.5 sm:mt-1 flex items-center justify-between gap-2 select-none">
+          <div className="mt-3.5 sm:mt-2 lg:mt-2.5 flex items-center justify-between gap-2 select-none">
             <div className="flex items-center gap-2 min-w-0 flex-1 text-white text-left">
               {/* 3 mini vertical bars icon matching GoPay */}
               <div className="flex items-end gap-0.5 h-3.5 w-3 pb-0.5 shrink-0 text-white drop-shadow-3xs">
