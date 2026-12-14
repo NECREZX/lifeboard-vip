@@ -54,7 +54,7 @@ export const BannerShapeDivider: React.FC<BannerShapeDividerProps> = ({
   const positionClasses = 'top-[-36px] sm:top-[-88px] lg:top-[-96px]';
 
   return (
-    <div className={`relative z-40 pointer-events-none -mx-4 sm:-mx-6 h-0 overflow-visible ${className}`}>
+    <div className={`relative z-20 pointer-events-none -mx-4 sm:-mx-6 h-0 overflow-visible ${className}`}>
       <div className={`absolute left-0 right-0 w-full ${positionClasses}`}>
         {/* Gaya 1: Lengkung Bawah (Melengkung Dalam Sesuai Contoh Gambar 2 + Lis Emas Ganda) */}
         {effectiveStyle === 'curve' && (

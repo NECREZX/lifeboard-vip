@@ -12,7 +12,6 @@ import {
 import { Transaction, Category, IncomeSource, Wallet, UserSettings } from '../../types';
 import { IconRenderer } from '../IconRenderer';
 import { formatIDR } from '../../lib/formatters';
-import { Breadcrumb } from '../Breadcrumb';
 import { CategoryBarChart, SourceBarChart, TransferBarChart } from '../InteractiveCharts';
 
 interface LaporanViewProps {
@@ -247,13 +246,6 @@ export function LaporanView({
 
   return (
     <div className="flex flex-col gap-4 pb-32">
-      <Breadcrumb 
-        items={[
-          { label: 'Dashboard', onClick: () => setActiveTab('dashboard') },
-          { label: 'Laporan Keuangan' }
-        ]} 
-      />
-      
       {/* 1. Top Main Control Card */}
       {/* Wraps: Month Ruler/Slider, Pengeluaran/Pendapatan Tabs, and Total Summary */}
       <div className={`${getCardClasses()} p-4 sm:p-6 space-y-4`}>

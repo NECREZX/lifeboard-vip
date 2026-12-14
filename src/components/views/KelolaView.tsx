@@ -38,7 +38,6 @@ import {
   Lock,
   Sparkles
 } from 'lucide-react';
-import { Breadcrumb } from '../Breadcrumb';
 import { 
   Wallet, 
   Category, 
@@ -449,13 +448,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'dompet') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-dompet">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_wallet_manage', currentLang) }
-          ]} 
-        />
-
         {/* Card Simpel Total Saldo Awal & Badge Jumlah Dompet */}
         <div className={`p-4 sm:p-5 ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4`}>
           <div className="flex flex-col gap-1 min-w-0">
@@ -1049,13 +1041,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'kategori') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-kategori">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_category_manage', currentLang) }
-          ]} 
-        />
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={getCardClasses() + " p-5 h-fit"}>
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
@@ -1194,13 +1179,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'sumber') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-sumber">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_source_manage', currentLang) }
-          ]} 
-        />
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={getCardClasses() + " p-5 h-fit"}>
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
@@ -1342,14 +1320,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
 
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-tampilan">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_general_customization', currentLang) }
-          ]} 
-        />
-
-        <div className="max-w-xl mx-auto w-full flex flex-col gap-4 mt-3 sm:mt-4">
+        <div className="max-w-xl mx-auto w-full flex flex-col gap-4 mt-1 sm:mt-2">
           
           {/* 1. Visual Dual Tile Mode Selector (Terang vs Gelap) */}
           <div className="flex flex-col gap-2">
@@ -1504,10 +1475,10 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 ml-1">
               {t('additional_customization', currentLang)}
             </span>
-            <button
+              <button
               type="button"
               onClick={() => setActiveSubPage('kustomisasi_ui')}
-              className={`w-full p-4.5 ${subCardRadius} ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer text-left transition-all shadow-xs`}
+              className={`w-full p-4.5 ${subCardRadius} ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer text-left shadow-xs`}
             >
               <div className="flex items-center gap-3.5">
                 <div 
@@ -1535,14 +1506,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'kustomisasi_ui') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6 max-w-xl mx-auto w-full" id="subview-kustomisasi-ui">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_general_customization', currentLang), onClick: () => setActiveSubPage('tampilan') },
-            { label: t('title_ui_customization', currentLang) }
-          ]} 
-        />
-
         <div className={`p-5 rounded-2xl ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 flex flex-col gap-6`}>
           
           {/* 1. Warna Aksen & Tema Banner Terpadu */}
@@ -2032,13 +1995,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'cadangan') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-cadangan">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_backup_restore', currentLang) }
-          ]} 
-        />
-
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           <div className={getCardClasses() + " p-5 flex flex-col gap-4 border border-slate-200/80 dark:border-slate-800"}>
             <div className="flex items-center justify-between">
@@ -2098,13 +2054,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'ekspor') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-ekspor">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_export_reports', currentLang) }
-          ]} 
-        />
-
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           {/* PDF Report Export with Date Filter */}
           {onExportPDF && (
@@ -2177,13 +2126,6 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   if (activeSubPage === 'bahaya') {
     return (
       <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-bahaya">
-        <Breadcrumb 
-          items={[
-            { label: t('title_manage', currentLang), onClick: () => setActiveSubPage('menu') },
-            { label: t('title_danger_zone', currentLang) }
-          ]} 
-        />
-
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           <div className={getCardClasses() + " p-5 flex flex-col gap-4 border border-slate-200/80 dark:border-slate-800"}>
             <div className="flex items-center gap-2.5 text-red-600 dark:text-red-400 font-bold text-sm">
@@ -2272,7 +2214,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
       
       {/* 1. Backdrop Banner Atas (Persis Identik & Selaras dengan Dashboard Hero Banner) */}
       <div 
-        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-3 sm:pt-4 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
+        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-3 sm:pt-4 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px]"
         style={{ backgroundColor: activeThemeColor, color: contrastColor }}
       >
         {/* Authentic Indonesian Songket Weave Vector Motif (Identik 100% dengan Banner Dashboard) */}
@@ -2285,14 +2227,14 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
         >
           <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="kelola-banner" />
 
-          {/* Subtle luminous atmospheric glow in the lower corners matching activeThemeColor */}
+          {/* Subtle luminous atmospheric glow in the lower corners matching activeThemeColor (tanpa blur filter berat) */}
           <div 
-            className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none" 
-            style={{ backgroundColor: isDark ? `${rawThemeColor}20` : `${activeThemeColor}40` }}
+            className="absolute right-0 bottom-0 w-72 h-40 rounded-full pointer-events-none" 
+            style={{ background: `radial-gradient(circle, ${isDark ? `${rawThemeColor}24` : `${activeThemeColor}40`} 0%, transparent 70%)` }}
           />
           <div 
-            className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none" 
-            style={{ backgroundColor: isDark ? `${rawThemeColor}15` : `${activeThemeColor}30` }}
+            className="absolute left-10 bottom-0 w-64 h-32 rounded-full pointer-events-none" 
+            style={{ background: `radial-gradient(circle, ${isDark ? `${rawThemeColor}18` : `${activeThemeColor}30`} 0%, transparent 70%)` }}
           />
         </div>
 
@@ -2305,12 +2247,12 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               setTempProfileAvatar(profile?.avatar || '/male_avatar.jpg');
               setShowEditProfileModal(true);
             }}
-            className="flex flex-col items-center justify-center w-full cursor-pointer group relative py-1"
+            className="flex flex-col items-center justify-center w-full cursor-pointer relative py-1"
             title="Klik untuk mengubah nama, email, dan avatar profil"
           >
             {/* Foto Profil Langsung di Tengah dengan Icon Pensil */}
-            <div className="relative mb-1.5 group/avatar">
-              <div className={`w-14 h-14 sm:w-16 sm:h-16 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} overflow-hidden border-3 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-md flex items-center justify-center group-hover/avatar:scale-105 transition-transform`}>
+            <div className="relative mb-1.5">
+              <div className={`w-14 h-14 sm:w-16 sm:h-16 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} overflow-hidden border-3 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-md flex items-center justify-center`}>
                 <img 
                   src={profile?.avatar || '/male_avatar.jpg'} 
                   alt="Avatar Profil" 
@@ -2322,7 +2264,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               </div>
               {/* Icon Pensil di Foto Profil */}
               <div 
-                className={`absolute bottom-0 right-0 w-5.5 h-5.5 sm:w-6 sm:h-6 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} text-white border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-xs group-hover/avatar:scale-110 transition-transform`}
+                className={`absolute bottom-0 right-0 w-5.5 h-5.5 sm:w-6 sm:h-6 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} text-white border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-xs`}
                 style={{ backgroundColor: activeThemeColor }}
               >
                 <Edit3 className="w-3 h-3 stroke-[2.5]" />
@@ -2331,7 +2273,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
 
             {/* Nama & Email (Rata Tengah) */}
             <div className="flex flex-col min-w-0 items-center text-center px-4">
-              <h3 className="font-black text-sm sm:text-base text-white tracking-tight truncate group-hover:opacity-80 transition-opacity max-w-xs sm:max-w-md drop-shadow-2xs">
+              <h3 className="font-black text-sm sm:text-base text-white tracking-tight truncate max-w-xs sm:max-w-md drop-shadow-2xs">
                 {profile?.name || t('user_default_name', currentLang)}
               </h3>
               <span className="text-[10px] sm:text-[11px] font-semibold text-white/85 truncate mt-0.5 max-w-xs sm:max-w-md">
@@ -2376,17 +2318,17 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               key={item.id}
               type="button"
               onClick={item.action}
-              className={`w-full flex items-center justify-between p-3.5 sm:p-4 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl'} ${buttonBgClass} transition-all cursor-pointer group active:scale-[0.99] text-left`}
+              className={`w-full flex items-center justify-between p-3.5 sm:p-4 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl'} ${buttonBgClass} cursor-pointer text-left`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-xl' : 'rounded-lg'} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${iconContainerClass}`}>
+                <div className={`w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-xl' : 'rounded-lg'} flex items-center justify-center shrink-0 ${iconContainerClass}`}>
                   <IconComp className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
                 </div>
-                <span className={`text-xs sm:text-sm font-bold ${isClay ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-100'} truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors`}>
+                <span className={`text-xs sm:text-sm font-bold ${isClay ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-100'} truncate`}>
                   {item.title}
                 </span>
               </div>
-              <ChevronRight className={`w-4 h-4 ${isClay ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400'} group-hover:translate-x-0.5 transition-all shrink-0 ml-2`} />
+              <ChevronRight className={`w-4 h-4 ${isClay ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400'} shrink-0 ml-2`} />
             </button>
           );
         })}

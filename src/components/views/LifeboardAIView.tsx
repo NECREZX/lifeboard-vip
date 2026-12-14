@@ -45,7 +45,6 @@ import {
   generateGeminiExecutiveReview
 } from '../../lib/monthlyInsightGenerator';
 import { getEffectiveThemeColor, getThemeContrastColor } from '../../lib/theme';
-import { Breadcrumb, BreadcrumbItem } from '../Breadcrumb';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
 
@@ -61,6 +60,8 @@ interface LifeboardAIViewProps {
   settings: UserSettings;
   getCardClasses: () => string;
   onBackToDashboard: () => void;
+  backTrigger?: number;
+  onDetailActiveChange?: (isActive: boolean) => void;
 }
 
 export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
@@ -74,7 +75,9 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
   sources,
   settings,
   getCardClasses,
-  onBackToDashboard
+  onBackToDashboard: _onBackToDashboard,
+  backTrigger = 0,
+  onDetailActiveChange
 }) => {
   // Current Jakarta / WIB (GMT+7) date information
   const [wibInfo, setWibInfo] = useState(getJakartaDateInfo());
@@ -148,6 +151,22 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
   const [insightData, setInsightData] = useState<MonthlyInsightData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+
+  // Sync detail view state to parent header back button
+  useEffect(() => {
+    onDetailActiveChange?.(Boolean(selectedMonth));
+    return () => {
+      onDetailActiveChange?.(false);
+    };
+  }, [selectedMonth, onDetailActiveChange]);
+
+  // Reset selected month when header back button is triggered while viewing detail
+  useEffect(() => {
+    if (backTrigger > 0) {
+      setSelectedMonth(null);
+      setInsightData(null);
+    }
+  }, [backTrigger]);
 
   // Gemini AI review cache per month
   const [geminiReviews, setGeminiReviews] = useState<Record<string, { executiveSummary: string; strategicRecommendations: string[] }>>(() => {
@@ -337,26 +356,12 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
 
 
 
-  const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
-    const items: BreadcrumbItem[] = [
-      { label: 'Dashboard', onClick: onBackToDashboard },
-      { 
-        label: 'Lifeboard AI', 
-        onClick: selectedMonth ? () => { setSelectedMonth(null); setInsightData(null); } : undefined 
-      }
-    ];
-    if (selectedMonth) {
-      items.push({ label: formatMonthLabel(selectedMonth) });
-    }
-    return items;
-  }, [onBackToDashboard, selectedMonth]);
-
   return (
     <div className="flex flex-col relative w-full" id="view-lifeboard-ai">
       {/* =======================================================
           1. HERO BANNER PERSIS DASHBOARD & PENGATURAN
          ======================================================= */}
-      {/* 1. Backdrop Banner Atas dengan Breadcrumb, Icon, dan Tulisan Lifeboard AI (Identik & Sejajar 100% dengan Dashboard & Pengaturan) */}
+      {/* 1. Backdrop Banner Atas dengan Icon Lifeboard AI (Identik & Sejajar 100% dengan Dashboard & Pengaturan) */}
       <div 
         className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-4 sm:pt-5 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
         style={{ backgroundColor: activeThemeColor, color: contrastColor }}
@@ -373,22 +378,17 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
 
           {/* Subtle luminous atmospheric glow matching activeThemeColor */}
           <div 
-            className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none"
+            className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none" 
             style={{ backgroundColor: isDark ? `${rawThemeColor}20` : `${activeThemeColor}40` }}
           />
           <div 
-            className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none"
+            className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none" 
             style={{ backgroundColor: isDark ? `${rawThemeColor}15` : `${activeThemeColor}30` }}
           />
         </div>
 
-        {/* 1. Breadcrumb Navigation di Banner (Posisi Sejajar & Pas Menggunakan Komponen Breadcrumb Global) */}
-        <div className="relative z-10">
-          <Breadcrumb items={breadcrumbItems} contrastColor={contrastColor} />
-        </div>
-
-        {/* 2. ICON & TULISAN LIFEBOARD AI DI BANNER (Tanpa Paragraf, Rapi & Proporsional) */}
-        <div className="relative z-10 flex flex-col items-center justify-center text-center select-none pt-6 sm:pt-8 pb-3 sm:pb-4">
+        {/* 2. ICON LIFEBOARD AI DI BANNER (Tanpa Paragraf, Rapi & Proporsional) */}
+        <div className="relative z-10 flex flex-col items-center justify-center text-center select-none pt-10 sm:pt-4 pb-3 sm:pb-4">
           <div 
             className={`w-12 h-12 sm:w-14 sm:h-14 ${cardRadiusClass} bg-white dark:bg-[#121212] border-2 shadow-lg shadow-black/15 flex items-center justify-center transition-transform duration-200 hover:scale-105`}
             style={{ borderColor: `${activeThemeColor}50`, color: activeThemeColor }}

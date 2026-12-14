@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-const CACHE_NAME = 'fin-act-pwa-v13';
+const CACHE_NAME = 'fin-act-pwa-v14';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

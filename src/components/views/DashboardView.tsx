@@ -24,7 +24,7 @@ import {
   Calendar,
   BarChart3,
   Printer,
-  Bell,
+  BellRing,
   Wallet as WalletIcon,
   Bot
 } from 'lucide-react';
@@ -76,6 +76,7 @@ interface DashboardViewProps {
   setActiveTab: (tab: string) => void;
   onOpenWalletManage?: () => void;
   onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
   settings?: any;
 }
 
@@ -101,6 +102,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   setActiveTab,
   onOpenWalletManage,
   onOpenNotifications,
+  unreadNotificationsCount = 0,
   settings
 }) => {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
@@ -220,9 +222,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   return (
     <div className="flex flex-col" id="view-dashboard">
-      {/* 1. Hero Banner: Total Saldo Utama (Seamlessly fused with Top Bar) */}
+      {/* 1. Hero Banner: Total Saldo Utama (Identik & Sejajar 100% dengan Pengaturan, Tambah Data & Lifeboard AI) */}
       <div 
-        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-4 sm:pt-5 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
+        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-2.5 sm:pt-2 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
         style={{
           backgroundColor: activeThemeColor,
           color: contrastColor
@@ -251,7 +253,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         {/* Foreground Content: Total Saldo Utama */}
         <div className="relative z-10">
-          {/* Top Row: Badge TOTAL SALDO UTAMA (Compact & Subtle) */}
+          {/* Top Row: Badge TOTAL SALDO UTAMA (Kiri) + Notifikasi (Kanan sejajar) */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 border border-white/25 backdrop-blur-md text-white shadow-3xs w-fit">
               <ShieldCheck className="w-2.5 h-2.5 text-rose-100 shrink-0" />
@@ -259,13 +261,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {t('dash_total_balance', currentLang).toUpperCase()}
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenNotifications ? onOpenNotifications() : setActiveTab('notifikasi')}
+              className="relative w-6 h-6 text-white hover:opacity-80 flex items-center justify-center cursor-pointer select-none shrink-0 mr-[19px] sm:mr-[21px] drop-shadow-xs"
+              title="Buka Pusat Notifikasi"
+              aria-label="Notifikasi"
+            >
+              <BellRing className="w-[21px] h-[21px] sm:w-[22px] sm:h-[22px] stroke-[2.2]" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white/60" />
+              )}
+            </button>
           </div>
 
-          {/* Saldo Display Row: Saldo on Left, Eye Toggle at Far Right Edge */}
-          <div className="mt-2.5 sm:mt-3 flex items-center justify-between gap-3">
+          {/* Saldo Display Row: Nominal Total Saldo Utama */}
+          <div className="mt-1 sm:mt-0.5 flex items-center justify-between gap-3">
             <div className="relative inline-flex items-center min-w-0">
               <h2 
-                className={`text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight font-mono text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-opacity duration-150 truncate ${
+                className={`text-2xl xs:text-[28px] sm:text-3xl lg:text-[34px] font-black tracking-tight leading-none font-mono text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-opacity duration-150 truncate ${
                   showHideBalance ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'
                 }`}
                 aria-hidden={showHideBalance}
@@ -275,69 +290,65 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               {showHideBalance && (
                 <div className="absolute inset-0 flex items-center overflow-hidden">
-                  <span className="text-xl xs:text-2xl sm:text-3xl lg:text-4xl font-black tracking-wider text-white font-mono drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] select-none">
+                  <span className="text-xl xs:text-2xl sm:text-3xl font-black tracking-wider text-white font-mono drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] select-none">
                     ••••••••
                   </span>
                 </div>
               )}
             </div>
+          </div>
 
-            {/* Control Row: Admin Toggle on Left, Eye Toggle on Right */}
-            <div className="flex items-center gap-2 ml-auto shrink-0">
-              {/* Admin Fee Toggle placed to the left of Eye icon */}
+          {/* Bottom Banner Row: Rekap Bulanan (Kiri) + Admin & Mata (Kanan sejajar) */}
+          <div className="mt-1.5 sm:mt-1 flex items-center justify-between gap-2 select-none">
+            <div className="flex items-center gap-2 min-w-0 flex-1 text-white text-left">
+              {/* 3 mini vertical bars icon matching GoPay */}
+              <div className="flex items-end gap-0.5 h-3.5 w-3 pb-0.5 shrink-0 text-white drop-shadow-3xs">
+                <div className="w-1 h-1.5 bg-white rounded-xs" />
+                <div className="w-1 h-3.5 bg-white rounded-xs" />
+                <div className="w-1 h-2 bg-white rounded-xs" />
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs leading-tight">
+                  <span className="font-bold text-white tracking-tight drop-shadow-3xs font-mono shrink-0">
+                    {showHideBalance ? '••••••' : formatIDR(currentMonthExpenses)}
+                  </span>
+                  <span className="text-white/90 font-normal drop-shadow-3xs text-[10px] sm:text-[11px] truncate">
+                    {currentLang === 'en' ? `spent in ${currentMonthName}` : `udah terpakai di ${currentMonthName}`}
+                  </span>
+                </div>
+
+                {currentMonthIncomes > 0 && (
+                  <div className="flex items-center gap-1 text-[10px] text-white/85 leading-tight mt-0.5 truncate">
+                    <span className="shrink-0">{currentLang === 'en' ? 'Total Income:' : 'Total Pendapatan:'}</span>
+                    <span className="font-bold text-emerald-200 font-mono drop-shadow-3xs truncate">
+                      {showHideBalance ? '••••••' : `+${formatIDR(currentMonthIncomes)}`}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Control Row: Admin Toggle & Eye Toggle sejajar dengan rekap bulanan */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setIncludeAdminFee(prev => !prev)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:py-2 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} bg-white/20 hover:bg-white/30 border border-white/30 text-white backdrop-blur-md cursor-pointer transition-all active:scale-95 text-[10px] sm:text-xs font-bold shadow-xs select-none`}
+                className={`flex items-center gap-1.5 px-2.5 py-1 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} bg-white/20 hover:bg-white/30 border border-white/30 text-white backdrop-blur-md cursor-pointer transition-all active:scale-95 text-[10px] sm:text-[11px] font-bold shadow-xs select-none whitespace-nowrap`}
                 title={includeAdminFee ? "Biaya admin transfer: Aktif (dipotong) • Klik untuk ubah" : "Biaya admin transfer: Nonaktif • Klik untuk ubah"}
               >
                 <div className={`w-2 h-2 rounded-full ${includeAdminFee ? 'bg-emerald-300' : 'bg-white/40'}`} />
                 <span>Admin</span>
               </button>
 
-              {/* Eye toggle placed at the far right edge */}
               <button
                 type="button"
                 onClick={toggleHideBalance}
                 title={showHideBalance ? (currentLang === 'en' ? "Show Main Balance" : "Tampilkan Saldo Utama") : (currentLang === 'en' ? "Hide Main Balance" : "Sembunyikan Saldo Utama")}
-                className={`p-2 sm:p-2.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} transition-all flex items-center justify-center cursor-pointer shadow-xs active:scale-95 bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-md shrink-0`}
+                className={`p-1.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} transition-all flex items-center justify-center cursor-pointer shadow-xs active:scale-95 bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-md shrink-0`}
               >
-                {showHideBalance ? <EyeOff className="w-4 h-4 sm:w-4.5 sm:h-4.5" /> : <Eye className="w-4 h-4 sm:w-4.5 sm:h-4.5" />}
+                {showHideBalance ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               </button>
-            </div>
-          </div>
-
-          {/* GoPay-Style Monthly Expense & Income Report Bar */}
-          <div className="mt-3 pt-1">
-            <div className="w-full flex items-center justify-between gap-3 p-1.5 -mx-1.5 text-white text-left select-none">
-              <div className="flex items-center gap-2.5 min-w-0">
-                {/* 3 mini vertical bars icon matching GoPay */}
-                <div className="flex items-end gap-0.5 h-4 w-3.5 pb-0.5 shrink-0 text-white drop-shadow-3xs">
-                  <div className="w-1 h-2 bg-white rounded-xs" />
-                  <div className="w-1 h-4 bg-white rounded-xs" />
-                  <div className="w-1 h-2.5 bg-white rounded-xs" />
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm leading-snug">
-                    <span className="font-bold text-white tracking-tight drop-shadow-3xs font-mono">
-                      {showHideBalance ? '••••••' : formatIDR(currentMonthExpenses)}
-                    </span>
-                    <span className="text-white/90 font-normal drop-shadow-3xs text-[11px] sm:text-xs truncate">
-                      {currentLang === 'en' ? `spent in ${currentMonthName}` : `udah terpakai di ${currentMonthName}`}
-                    </span>
-                  </div>
-
-                  {currentMonthIncomes > 0 && (
-                    <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-white/85 mt-0.5">
-                      <span>{currentLang === 'en' ? 'Total Income:' : 'Total Pendapatan:'}</span>
-                      <span className="font-bold text-emerald-200 font-mono drop-shadow-3xs">
-                        {showHideBalance ? '••••••' : `+${formatIDR(currentMonthIncomes)}`}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -394,134 +405,116 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           }
         }
 
+        const isObsidianDark =
+          isDark &&
+          (activeThemeColor.toLowerCase() === '#0f172a' || activeThemeColor.toLowerCase() === '#020617');
+        const aiDisplayColor = isObsidianDark ? '#ffffff' : activeThemeColor;
+
         return (
-          <div 
-            className={`relative z-10 -mx-4 sm:-mx-6 -mt-[36px] sm:-mt-[88px] lg:-mt-[96px] ${enclosingCardRadiusClass} ${enclosingCardBgClass} px-4 sm:px-5 pt-6 pb-20 space-y-6 sm:space-y-8`}>
-            {/* 1. Secondary Metrics: 3 Direct Cards (Pendapatan [Kiri], Admin Transfer [Tengah], Pengeluaran [Kanan]) */}
-            <div className="grid grid-cols-3 gap-2 xs:gap-3 sm:gap-4 items-center justify-center w-full relative z-10">
-              {/* Card 1: Total Pendapatan (Kiri) */}
-              <div 
-                className={`aspect-square ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-emerald' : metricCardBgClass} p-2 xs:p-2.5 sm:p-4 flex flex-col justify-between items-center text-center group hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition-all select-none overflow-hidden relative`}
-              >
-                <div className={`w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 rounded-full ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs text-emerald-700 dark:text-emerald-300' : 'bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 shadow-3xs'} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}>
-                  <TrendingUp className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div className="w-full my-auto px-0.5">
-                  <span className="block font-mono font-black text-[11px] xs:text-xs sm:text-base lg:text-lg text-slate-800 dark:text-slate-100 tracking-tight truncate">
-                    {showHideBalance ? '••••••' : formatIDR(totalIncome)}
-                  </span>
-                </div>
-                <span className={`text-[9px] xs:text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider block truncate`}>
-                  Pendapatan
-                </span>
-              </div>
-
-              {/* Card 2: Biaya Admin Transfer (Tengah) */}
-              <div 
-                className={`aspect-square ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-blue' : metricCardBgClass} p-2 xs:p-2.5 sm:p-4 flex flex-col justify-between items-center text-center group hover:shadow-md hover:border-sky-300 dark:hover:border-sky-600 transition-all select-none overflow-hidden relative cursor-pointer`}
-                onClick={() => setIncludeAdminFee(prev => !prev)}
-                title="Klik untuk ubah pemotongan biaya admin"
-              >
-                <div className={`w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 rounded-full ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs text-sky-700 dark:text-sky-300' : 'bg-sky-100/90 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 shadow-3xs'} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}>
-                  <Receipt className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div className="w-full my-auto px-0.5">
-                  <span className="block font-mono font-black text-[11px] xs:text-xs sm:text-base lg:text-lg text-slate-800 dark:text-slate-100 tracking-tight truncate">
-                    {showHideBalance ? '••••••' : formatIDR(totalTransferAdminFees)}
-                  </span>
-                </div>
-                <span className={`text-[9px] xs:text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-sky-900 dark:text-sky-200' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider block truncate`}>
-                  Admin Transfer
-                </span>
-              </div>
-
-              {/* Card 3: Total Pengeluaran (Kanan) */}
-              <div 
-                className={`aspect-square ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-rose' : metricCardBgClass} p-2 xs:p-2.5 sm:p-4 flex flex-col justify-between items-center text-center group hover:shadow-md hover:border-rose-300 dark:hover:border-rose-600 transition-all select-none overflow-hidden relative`}
-              >
-                <div className={`w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 rounded-full ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs text-rose-700 dark:text-rose-300' : 'bg-rose-100/90 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 shadow-3xs'} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}>
-                  <TrendingDown className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div className="w-full my-auto px-0.5">
-                  <span className="block font-mono font-black text-[11px] xs:text-xs sm:text-base lg:text-lg text-slate-800 dark:text-slate-100 tracking-tight truncate">
-                    {showHideBalance ? '••••••' : formatIDR(totalExpense)}
-                  </span>
-                </div>
-                <span className={`text-[9px] xs:text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-rose-900 dark:text-rose-200' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider block truncate`}>
-                  Pengeluaran
-                </span>
-              </div>
-            </div>
-
-            {/* Quick Actions Bar: Notifikasi (Kiri), Toggle Admin (Tengah), Laporan (Kanan) */}
-            <div className="grid grid-cols-3 gap-2 xs:gap-2.5 sm:gap-3.5 pt-0.5 sm:pt-1">
-              {/* Button 1: Notifikasi */}
-              <button
-                type="button"
-                onClick={() => onOpenNotifications ? onOpenNotifications() : setActiveTab('notifikasi')}
-                className={`group flex flex-col items-center justify-center p-2.5 sm:p-3 gap-1.5 ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-amber' : metricCardBgClass} hover:border-amber-300 dark:hover:border-amber-600 hover:shadow-sm transition-all cursor-pointer select-none active:scale-[0.98] text-center`}
-                title="Buka Pusat Notifikasi"
-              >
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-lg sm:rounded-xl'} ${settings?.uiStyle === 'clay' ? 'bg-white/80 dark:bg-black/30 text-amber-700 dark:text-amber-300 shadow-xs' : 'bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400'} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                  <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </div>
-                <span className={`text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-amber-950 dark:text-amber-100' : 'text-slate-700 dark:text-slate-200'} truncate group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors`}>
-                  Notifikasi
-                </span>
-              </button>
-
-              {/* Button 2: Lifeboard AI (Tanpa card pembungkus, ukuran lebih besar, warna tema dinamis) */}
+          <>
+            {/* Tombol Lifeboard AI Mengambang di atas Card Admin Transfer (setengah di banner, setengah di card melengkung) */}
+            <div className="relative z-30 h-0 overflow-visible flex justify-center pointer-events-none">
               <button
                 type="button"
                 onClick={() => setActiveTab('lifeboard_ai')}
-                className="group flex flex-col items-center justify-center p-1.5 sm:p-2 gap-1.5 cursor-pointer select-none active:scale-95 transition-all text-center w-full my-auto"
                 title="Buka Lifeboard AI"
+                className={`pointer-events-auto absolute top-[-36px] sm:top-[-88px] lg:top-[-96px] -translate-y-1/2 flex items-center gap-2 px-4 sm:px-5 h-9 sm:h-10 ${
+                  settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'
+                } ${
+                  settings?.uiStyle === 'clay'
+                    ? 'clay-button'
+                    : isDark
+                    ? 'bg-[#1c1c1e] text-white'
+                    : 'bg-white text-slate-900'
+                } cursor-pointer select-none transition-transform hover:scale-105 active:scale-95`}
+                style={
+                  settings?.uiStyle === 'clay'
+                    ? undefined
+                    : {
+                        border: isDark
+                          ? '1.5px solid rgba(255, 255, 255, 0.16)'
+                          : `1.5px solid ${activeThemeColor}40`,
+                        boxShadow: isDark
+                          ? '0 8px 24px rgba(0, 0, 0, 0.55)'
+                          : `0 6px 20px rgba(0, 0, 0, 0.12), 0 2px 8px ${activeThemeColor}24`,
+                      }
+                }
               >
-                <div 
-                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition-transform ${settings?.uiStyle === 'clay' ? 'clay-card-purple' : ''}`}
-                  style={settings?.uiStyle === 'clay' ? undefined : {
-                    backgroundColor: `${activeThemeColor}20`,
-                    color: activeThemeColor,
-                    boxShadow: `0 4px 12px ${activeThemeColor}25`
+                <div
+                  className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: isObsidianDark ? 'rgba(255,255,255,0.14)' : `${activeThemeColor}1F`,
+                    color: aiDisplayColor,
                   }}
                 >
-                  <Bot className="w-5 h-5 sm:w-6 sm:h-6" style={{ color: settings?.uiStyle === 'clay' ? '#4c1d95' : activeThemeColor }} />
+                  <Bot className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
-                <span 
-                  className={`text-[11px] sm:text-xs font-black tracking-wider transition-colors uppercase ${settings?.uiStyle === 'clay' ? 'text-purple-700 dark:text-purple-300' : ''}`}
-                  style={settings?.uiStyle === 'clay' ? undefined : { color: activeThemeColor }}
+                <span
+                  className="text-xs sm:text-sm font-black tracking-wider uppercase leading-none"
+                  style={{ color: aiDisplayColor }}
                 >
                   AI
                 </span>
               </button>
-
-              {/* Button 3: Laporan */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('laporan')}
-                className={`group flex flex-col items-center justify-center p-2.5 sm:p-3 gap-1.5 ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-teal' : metricCardBgClass} hover:border-teal-300 dark:hover:border-teal-600 hover:shadow-sm transition-all cursor-pointer select-none active:scale-[0.98] text-center`}
-                title="Buka Laporan Keuangan & Mutasi"
-              >
-                <div className={`w-7 h-7 sm:w-8 sm:h-8 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-lg sm:rounded-xl'} ${settings?.uiStyle === 'clay' ? 'bg-white/80 dark:bg-black/30 text-teal-700 dark:text-teal-300 shadow-xs' : 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400'} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                  <svg 
-                    viewBox="0 0 24 24" 
-                    fill="none" 
-                    stroke="currentColor" 
-                    strokeWidth="2.2" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
-                  >
-                    <path d="M4 12v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
-                    <polyline points="16 6 12 2 8 6" />
-                    <line x1="12" y1="2" x2="12" y2="15" />
-                  </svg>
-                </div>
-                <span className={`text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-teal-950 dark:text-teal-100' : 'text-slate-700 dark:text-slate-200'} truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors`}>
-                  Laporan
-                </span>
-              </button>
             </div>
+
+            <div 
+              className={`relative z-10 -mx-4 sm:-mx-6 -mt-[36px] sm:-mt-[88px] lg:-mt-[96px] ${enclosingCardRadiusClass} ${enclosingCardBgClass} px-4 sm:px-5 pt-8 sm:pt-9 pb-20 space-y-6 sm:space-y-8`}>
+              {/* 1. Secondary Metrics: 3 Direct Cards (Pendapatan [Kiri], Admin Transfer [Tengah], Pengeluaran [Kanan]) */}
+              <div className="grid grid-cols-3 gap-2 xs:gap-3 sm:gap-4 items-center justify-center w-full relative z-10">
+                {/* Card 1: Total Pendapatan (Kiri) */}
+                <div 
+                  className={`aspect-square ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-emerald' : metricCardBgClass} p-2 xs:p-2.5 sm:p-4 flex flex-col justify-between items-center text-center group hover:shadow-md hover:border-emerald-300 dark:hover:border-emerald-600 transition-all select-none overflow-hidden relative`}
+                >
+                  <div className={`w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 rounded-full ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs text-emerald-700 dark:text-emerald-300' : 'bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 shadow-3xs'} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}>
+                    <TrendingUp className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <div className="w-full my-auto px-0.5">
+                    <span className="block font-mono font-black text-[11px] xs:text-xs sm:text-base lg:text-lg text-slate-800 dark:text-slate-100 tracking-tight truncate">
+                      {showHideBalance ? '••••••' : formatIDR(totalIncome)}
+                    </span>
+                  </div>
+                  <span className={`text-[9px] xs:text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider block truncate`}>
+                    Pendapatan
+                  </span>
+                </div>
+
+                {/* Card 2: Biaya Admin Transfer (Tengah) */}
+                <div 
+                  className={`aspect-square ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-blue' : metricCardBgClass} p-2 xs:p-2.5 sm:p-4 flex flex-col justify-between items-center text-center group hover:shadow-md hover:border-sky-300 dark:hover:border-sky-600 transition-all select-none overflow-hidden relative cursor-pointer`}
+                  onClick={() => setIncludeAdminFee(prev => !prev)}
+                  title="Klik untuk ubah pemotongan biaya admin"
+                >
+                  <div className={`w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 rounded-full ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs text-sky-700 dark:text-sky-300' : 'bg-sky-100/90 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 shadow-3xs'} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}>
+                    <Receipt className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <div className="w-full my-auto px-0.5">
+                    <span className="block font-mono font-black text-[11px] xs:text-xs sm:text-base lg:text-lg text-slate-800 dark:text-slate-100 tracking-tight truncate">
+                      {showHideBalance ? '••••••' : formatIDR(totalTransferAdminFees)}
+                    </span>
+                  </div>
+                  <span className={`text-[9px] xs:text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-sky-900 dark:text-sky-200' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider block truncate`}>
+                    Admin Transfer
+                  </span>
+                </div>
+
+                {/* Card 3: Total Pengeluaran (Kanan) */}
+                <div 
+                  className={`aspect-square ${metricCardRadiusClass} ${settings?.uiStyle === 'clay' ? 'clay-card-rose' : metricCardBgClass} p-2 xs:p-2.5 sm:p-4 flex flex-col justify-between items-center text-center group hover:shadow-md hover:border-rose-300 dark:hover:border-rose-600 transition-all select-none overflow-hidden relative`}
+                >
+                  <div className={`w-7 h-7 xs:w-8 xs:h-8 sm:w-10 sm:h-10 rounded-full ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs text-rose-700 dark:text-rose-300' : 'bg-rose-100/90 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 shadow-3xs'} flex items-center justify-center shrink-0 transition-transform group-hover:scale-110`}>
+                    <TrendingDown className="w-3.5 h-3.5 xs:w-4 xs:h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <div className="w-full my-auto px-0.5">
+                    <span className="block font-mono font-black text-[11px] xs:text-xs sm:text-base lg:text-lg text-slate-800 dark:text-slate-100 tracking-tight truncate">
+                      {showHideBalance ? '••••••' : formatIDR(totalExpense)}
+                    </span>
+                  </div>
+                  <span className={`text-[9px] xs:text-[10px] sm:text-xs font-bold ${settings?.uiStyle === 'clay' ? 'text-rose-900 dark:text-rose-200' : 'text-slate-500 dark:text-slate-400'} uppercase tracking-wider block truncate`}>
+                    Pengeluaran
+                  </span>
+                </div>
+              </div>
 
             {/* 2. Section Saldo Dompet - Masing-masing Kategori memiliki Card Pembungkus Tersendiri (Grid 4 Kolom) */}
             <div className="space-y-4 pt-1 sm:pt-2">
@@ -831,6 +824,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
           </div>
+          </>
         );
       })()}
     </div>

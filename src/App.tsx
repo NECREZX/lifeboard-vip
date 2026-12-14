@@ -242,6 +242,9 @@ export default function App() {
   const [kelolaSubPage, setKelolaSubPage] = useState<KelolaSubPage>('menu');
   const [activeActivitiesSubTab, setActiveActivitiesSubTab] = useState<'all' | 'agenda' | 'wishlist'>('all');
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isBottomNavMenuOpen, setIsBottomNavMenuOpen] = useState(false);
+  const [isLifeboardDetailActive, setIsLifeboardDetailActive] = useState(false);
+  const [lifeboardBackTrigger, setLifeboardBackTrigger] = useState(0);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [modalFormTab, setModalFormTab] = useState<'pengeluaran' | 'pemasukan' | 'transfer' | 'budgeting' | 'tabungan' | 'aktivitas' | 'wishlist'>('pengeluaran');
@@ -447,7 +450,7 @@ export default function App() {
       case 'serif':
         fontFamilyStr = "'SpotifyMix', 'Spotify Circular', 'Circular', 'Circular Std', 'Figtree', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
         break;
-      case 'grotesk': fontFamilyStr = "'Space Grotesk', sans-serif"; break;
+      case 'grotesk': fontFamilyStr = "'DM Sans', sans-serif"; break;
       case 'petit': fontFamilyStr = "'Petit Formal Script', cursive"; break;
       case 'playwrite': fontFamilyStr = "'Playwrite DE Grund', cursive"; break;
       case 'mono': fontFamilyStr = "'JetBrains Mono', monospace"; break;
@@ -496,6 +499,7 @@ export default function App() {
   }, []);
 
   const handleScrollToTop = () => {
+    if (isBottomNavMenuOpen) return;
     window.scrollTo({
       top: 0,
       behavior: 'smooth'
@@ -2323,7 +2327,7 @@ export default function App() {
     let textClass = 'text-white';
     
     if (settings.themeColor === 'custom') {
-      return `fixed right-0 top-1/2 -translate-y-1/2 z-50 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} text-white border border-r-0 border-white/20 shadow-[-5px_8px_30px_rgba(0,0,0,0.3)] hover:-translate-x-1 active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer`;
+      return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} text-white border border-r-0 border-white/20 shadow-[-5px_8px_30px_rgba(0,0,0,0.3)] hover:-translate-x-1 active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer ${isBottomNavMenuOpen ? 'pointer-events-none' : ''}`;
     }
 
     switch (settings.themeColor) {
@@ -2349,7 +2353,7 @@ export default function App() {
         break;
     }
 
-    return `fixed right-0 top-1/2 -translate-y-1/2 z-50 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} ${colorClass} ${textClass} border border-r-0 ${borderClass} ${glowClass} active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer`;
+    return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} ${colorClass} ${textClass} border border-r-0 ${borderClass} ${glowClass} active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer ${isBottomNavMenuOpen ? 'pointer-events-none' : ''}`;
   };
 
   // --- Filtered Transactions list ---
@@ -2409,11 +2413,27 @@ export default function App() {
   const effectiveThemeColor = rawThemeColor;
   const effectiveContrastColor = getThemeContrastColor(rawThemeColor);
 
+  const headerBackAction = (() => {
+    if (activeTab === 'kelola') {
+      if (kelolaSubPage === 'kustomisasi_ui') return () => setKelolaSubPage('tampilan');
+      if (kelolaSubPage !== 'menu') return () => setKelolaSubPage('menu');
+      return null;
+    }
+    if (activeTab === 'lifeboard_ai') {
+      if (isLifeboardDetailActive) return () => setLifeboardBackTrigger((prev) => prev + 1);
+      return () => setActiveTab('dashboard');
+    }
+    if (activeTab === 'notifikasi') {
+      return () => setActiveTab('dashboard');
+    }
+    return null;
+  })();
+
   return (
     <div className={`min-h-[100dvh] pb-0 overflow-x-hidden w-full max-w-full ${getThemeFontClass()} ${getThemeBackground()} selection:bg-indigo-100 relative`}>
       {/* 1. FIXED TOP BAR - Menyatu dengan status bar HP & tema warna */}
       <header 
-        className={`fixed -top-1 inset-x-0 w-full z-50 no-print border-none select-none transition-colors duration-200 ${
+        className={`fixed -top-1 inset-x-0 w-full z-30 no-print border-none select-none ${
           isScrolled ? 'shadow-md shadow-black/15' : 'shadow-none'
         }`}
         style={{ 
@@ -2425,8 +2445,24 @@ export default function App() {
         }}
       >
         <div className="max-w-2xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-center relative z-10">
+          {headerBackAction && (
+            <button
+              type="button"
+              onClick={headerBackAction}
+              aria-label="Kembali"
+              title="Kembali"
+              className={`absolute left-4 sm:left-6 z-20 w-9 h-9 rounded-full flex items-center justify-center cursor-pointer border shadow-xs ${
+                effectiveContrastColor === '#0f172a'
+                  ? 'bg-slate-900/10 hover:bg-slate-900/15 border-slate-900/20'
+                  : 'bg-white/20 hover:bg-white/30 border-white/35'
+              }`}
+              style={{ color: effectiveContrastColor }}
+            >
+              <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+            </button>
+          )}
           <h1 
-            className="text-xl sm:text-2xl font-black tracking-tight leading-none drop-shadow-xs text-center"
+            className="text-xl sm:text-2xl font-black tracking-tight leading-none drop-shadow-xs text-center truncate px-12 pointer-events-none"
             style={{ color: effectiveContrastColor }}
           >
             {activeTab === 'dashboard' && t('nav_dashboard', settings.language || 'id')}
@@ -2496,6 +2532,7 @@ export default function App() {
               setActiveTab('kelola');
             }}
             onOpenNotifications={() => setActiveTab('notifikasi')}
+            unreadNotificationsCount={notifications.filter(n => !n.isRead).length}
             settings={settings}
           />
         )}
@@ -2777,6 +2814,8 @@ export default function App() {
             settings={settings}
             getCardClasses={getCardClasses}
             onBackToDashboard={() => setActiveTab('dashboard')}
+            backTrigger={lifeboardBackTrigger}
+            onDetailActiveChange={setIsLifeboardDetailActive}
           />
         )}
 
@@ -2890,6 +2929,7 @@ export default function App() {
             cardStyle={settings.cardStyle}
             isDarkMode={settings.isDarkMode}
             language={settings.language || 'id'}
+            onMenuOpenChange={setIsBottomNavMenuOpen}
             onAddClick={() => {
               if (activeTab === 'aktivitas') {
                 if (activeActivitiesSubTab === 'agenda') openAddModal('aktivitas');
@@ -3331,7 +3371,11 @@ export default function App() {
       {/* Cool Scroll to Top Button */}
       {showScrollTop && (
         <button
+          type="button"
           onClick={handleScrollToTop}
+          disabled={isBottomNavMenuOpen}
+          aria-hidden={isBottomNavMenuOpen}
+          tabIndex={isBottomNavMenuOpen ? -1 : 0}
           className={getScrollTopClasses()}
           style={settings.themeColor === 'custom' ? { backgroundColor: getAccentColorHex() } : undefined}
           title="Scroll Ke Atas"
