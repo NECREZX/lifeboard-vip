@@ -2426,6 +2426,12 @@ export default function App() {
     if (activeTab === 'notifikasi') {
       return () => setActiveTab('dashboard');
     }
+    if (activeTab === 'tambah_data') {
+      return () => {
+        setActiveTab(prevTabBeforeAdd || 'dashboard');
+        setModalEditData(null);
+      };
+    }
     return null;
   })();
 
@@ -2502,7 +2508,7 @@ export default function App() {
       <main 
         className={`max-w-2xl mx-auto px-4 sm:px-6 ${activeTab === 'dashboard' || activeTab === 'kelola' || activeTab === 'tambah_data' || activeTab === 'lifeboard_ai' ? 'pt-0' : 'pt-6'} no-print relative z-10`}
         style={{
-          paddingBottom: activeTab === 'lifeboard_ai' ? 'calc(env(safe-area-inset-bottom, 0px) + 24px)' : 'calc(env(safe-area-inset-bottom, 0px) + 120px)'
+          paddingBottom: (activeTab === 'lifeboard_ai' || activeTab === 'tambah_data') ? 'calc(env(safe-area-inset-bottom, 0px) + 24px)' : 'calc(env(safe-area-inset-bottom, 0px) + 120px)'
         }}
       >
         
@@ -2914,7 +2920,7 @@ export default function App() {
       {/* =======================================================
           6. STICKY BOTTOM TAB NAVIGATION (SEAMLESS FLUID INTEGRATION)
          ======================================================= */}
-      {activeTab !== 'lifeboard_ai' && (
+      {activeTab !== 'lifeboard_ai' && activeTab !== 'tambah_data' && (
         <BottomNav
             activeTab={activeTab}
             setActiveTab={(tab) => {
