@@ -224,7 +224,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="flex flex-col" id="view-dashboard">
       {/* 1. Hero Banner: Total Saldo Utama (Identik & Sejajar 100% dengan Pengaturan, Tambah Data & Lifeboard AI) */}
       <div 
-        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-1.5 sm:pt-1 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
+        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 overflow-hidden text-white rounded-b-none pt-2.5 sm:pt-2 px-4 sm:px-6 h-[200px] sm:h-[215px] lg:h-[230px] transition-colors duration-200"
         style={{
           backgroundColor: activeThemeColor,
           color: contrastColor
@@ -265,13 +265,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenNotifications ? onOpenNotifications() : setActiveTab('notifikasi')}
-              className="relative w-6 h-6 text-white hover:opacity-80 flex items-center justify-center cursor-pointer select-none shrink-0 mr-[19px] sm:mr-[21px] drop-shadow-xs"
+              className="relative w-7 h-7 text-white hover:opacity-80 flex items-center justify-center cursor-pointer select-none shrink-0 mr-[17px] sm:mr-[19px] drop-shadow-xs"
               title="Buka Pusat Notifikasi"
               aria-label="Notifikasi"
             >
               <BellRing className="w-[21px] h-[21px] sm:w-[22px] sm:h-[22px] stroke-[2.2]" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white/60" />
+                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-[1.5px] ring-white/75" />
               )}
             </button>
           </div>
