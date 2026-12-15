@@ -863,7 +863,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                   </div>
 
                   {displayedWallets.length === 0 ? (
-                    <div className="p-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                    <div className="p-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/30">
                       <p className="text-xs text-slate-400">Tidak ada dompet dalam kategori {walletListFilter}.</p>
                     </div>
                   ) : (
@@ -1859,7 +1859,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                     className={`p-3 ${optionRadius} border text-left cursor-pointer relative overflow-hidden transition-all ${
                       isActive 
                         ? (s.id === 'clay'
-                            ? 'clay-panel border-indigo-500 font-bold shadow-md scale-[1.02]'
+                            ? 'clay-panel border-indigo-500 font-bold shadow-xs scale-[1.02]'
                             : s.id === 'glass' 
                               ? 'glass-panel border-indigo-500/80 font-bold shadow-xs scale-[1.02]' 
                               : 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900/60 font-bold shadow-xs scale-[1.02]')

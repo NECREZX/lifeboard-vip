@@ -872,7 +872,7 @@ export const SavingsView: React.FC<SavingsViewProps> = ({
                   </div>
 
                   {/* Progress Bar & Amount Numbers */}
-                  <div className={`${isClay ? 'bg-white/40 dark:bg-slate-900/40 border border-white/50 dark:border-white/5 shadow-inner' : 'bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80'} p-3 ${cardRadiusClass}`}>
+                  <div className={`bg-white dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800/80 p-3 ${cardRadiusClass}`}>
                     <div className="flex items-center justify-between text-xs mb-1.5">
                       <span className={`font-semibold ${isClay ? 'text-slate-700 dark:text-slate-300' : 'text-slate-500 dark:text-slate-400'} text-[11px]`}>
                         Terkumpul saat ini:
@@ -904,11 +904,11 @@ export const SavingsView: React.FC<SavingsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setInspectingSaving(s)}
-                      className={`flex-1 flex items-center justify-between py-2 px-3 ${btnRadius} ${isClay ? 'clay-button bg-white/70 dark:bg-slate-800/70 border border-white/40' : 'bg-slate-50/80 hover:bg-slate-100/80 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 border border-slate-100 dark:border-slate-800'} text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer group`}
+                      className={`flex-1 flex items-center justify-between py-2 px-3 ${btnRadius} ${isClay ? 'clay-button bg-white dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700' : 'bg-white hover:bg-slate-50 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800'} text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer group`}
                     >
                       <div className="flex items-center gap-2">
                         <span>Rincian Transaksi</span>
-                        <span className={`text-[10px] px-1.5 py-0.2 ${pillRadius} ${isClay ? 'bg-white/80 dark:bg-slate-900/80 font-black' : 'bg-white dark:bg-slate-900'} text-slate-600 dark:text-slate-300 font-extrabold border border-slate-200/60 dark:border-slate-700`}>
+                        <span className={`text-[10px] px-1.5 py-0.2 ${pillRadius} bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-extrabold border border-slate-200/80 dark:border-slate-700`}>
                           {cardLogs.length}
                         </span>
                       </div>

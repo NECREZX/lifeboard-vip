@@ -15,7 +15,6 @@ interface BottomNavProps {
   cardStyle?: 'flat' | 'bordered' | 'shadowed';
   isDarkMode?: boolean;
   language?: Language;
-  onMenuOpenChange?: (isOpen: boolean) => void;
 }
 
 export default function BottomNav({
@@ -26,7 +25,6 @@ export default function BottomNav({
   cardRadius = 'rounded',
   isDarkMode,
   language = 'id',
-  onMenuOpenChange,
 }: BottomNavProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,55 +85,29 @@ export default function BottomNav({
   const circleBg = isObsidianDark ? '#ffffff' : resolvedAccent;
   const circleFg = isObsidianDark ? '#0f172a' : getThemeContrastColor(resolvedAccent);
 
-  // Sinkronkan status menu terbuka ke App (agar Scroll-to-Top ikut terkunci/terblur)
-  useEffect(() => {
-    onMenuOpenChange?.(isMenuOpen);
-    return () => {
-      onMenuOpenChange?.(false);
-    };
-  }, [isMenuOpen, onMenuOpenChange]);
-
-  // Kunci scroll halaman sepenuhnya & dengarkan Escape saat menu terbuka
+  // Tutup menu saat Escape atau klik/sentuh di luar navigasi tanpa mengunci scroll halaman
   useEffect(() => {
     if (!isMenuOpen) return;
-
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
-    const prevBodyOverscroll = document.body.style.overscrollBehavior;
-    const prevBodyTouchAction = document.body.style.touchAction;
-
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overscrollBehavior = 'none';
-    document.body.style.overscrollBehavior = 'none';
-    document.body.style.touchAction = 'none';
-
-    const preventTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
-    };
-
-    const preventWheel = (e: WheelEvent) => {
-      e.preventDefault();
-    };
-
-    document.addEventListener('touchmove', preventTouchMove, { passive: false });
-    document.addEventListener('wheel', preventWheel, { passive: false });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsMenuOpen(false);
     };
+
+    const handleOutsidePointer = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (containerRef.current && target && !containerRef.current.contains(target)) {
+        setIsMenuOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleOutsidePointer);
+    document.addEventListener('touchstart', handleOutsidePointer, { passive: true });
 
     return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
-      document.body.style.overscrollBehavior = prevBodyOverscroll;
-      document.body.style.touchAction = prevBodyTouchAction;
-      document.removeEventListener('touchmove', preventTouchMove);
-      document.removeEventListener('wheel', preventWheel);
       window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleOutsidePointer);
+      document.removeEventListener('touchstart', handleOutsidePointer);
     };
   }, [isMenuOpen]);
 
@@ -181,14 +153,6 @@ export default function BottomNav({
 
   return (
     <>
-      {/* Backdrop blur menutupi seluruh layar termasuk header & konten saat menu terbuka */}
-      {isMenuOpen && (
-        <div
-          onClick={() => setIsMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/25 dark:bg-black/50 backdrop-blur-[4px] touch-none no-print"
-          aria-hidden="true"
-        />
-      )}
 
       {/* Wrapper Floating Bottom Nav (Fixed / Sticky tidak ikut bergerak saat scroll) */}
       <div
@@ -236,10 +200,10 @@ export default function BottomNav({
                         ? `1.5px solid ${surfaceAccent}`
                         : isDarkMode
                         ? '1.5px solid rgba(255, 255, 255, 0.14)'
-                        : `1.5px solid ${resolvedAccent}2E`,
+                        : '1px solid rgba(226, 232, 240, 0.9)',
                       boxShadow: isDarkMode
                         ? '0 8px 24px rgba(0, 0, 0, 0.55)'
-                        : `0 6px 22px rgba(0, 0, 0, 0.08), 0 2px 8px ${resolvedAccent}14`,
+                        : '0 2px 8px rgba(0, 0, 0, 0.06)',
                     }}
                   >
                     <span
@@ -272,10 +236,10 @@ export default function BottomNav({
             style={{
               border: isDarkMode
                 ? '1.5px solid rgba(255, 255, 255, 0.12)'
-                : `1.5px solid ${resolvedAccent}2E`,
+                : '1px solid rgba(226, 232, 240, 0.9)',
               boxShadow: isDarkMode
                 ? '0 10px 30px rgba(0, 0, 0, 0.55)'
-                : `0 8px 28px rgba(0, 0, 0, 0.08), 0 2px 8px ${resolvedAccent}14`,
+                : '0 2px 10px rgba(0, 0, 0, 0.05)',
             }}
           >
             {mainPillTabs.map((tab) => {
@@ -333,8 +297,8 @@ export default function BottomNav({
               backgroundColor: circleBg,
               color: circleFg,
               boxShadow: isObsidianDark
-                ? '0 8px 24px rgba(255, 255, 255, 0.18)'
-                : `0 8px 24px ${resolvedAccent}52`,
+                ? '0 4px 14px rgba(255, 255, 255, 0.16)'
+                : `0 2px 10px ${resolvedAccent}30`,
             }}
           >
             {isMenuOpen ? (

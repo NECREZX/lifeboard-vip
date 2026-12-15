@@ -232,7 +232,7 @@ const BudgetThermometerChart: React.FC<BudgetThermometerChartProps> = ({ limit, 
       {/* Small, Compact Badge Rows Underneath (Same style as Savings Speedometer) */}
       <div className="w-full grid grid-cols-1 gap-1.5 mt-3">
         {/* 1. Batas Total (Kuning) */}
-        <div className="p-1.5 px-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between text-xs">
+        <div className="p-1.5 px-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/40 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-yellow-500" />
             <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
@@ -250,7 +250,7 @@ const BudgetThermometerChart: React.FC<BudgetThermometerChartProps> = ({ limit, 
         </div>
 
         {/* 2. Terpakai (Hijau / Merah) */}
-        <div className="p-1.5 px-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between text-xs">
+        <div className="p-1.5 px-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/40 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isOver ? 'bg-rose-500' : 'bg-emerald-500'}`} />
             <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
@@ -268,7 +268,7 @@ const BudgetThermometerChart: React.FC<BudgetThermometerChartProps> = ({ limit, 
         </div>
 
         {/* 3. Sisa Budget (Biru) / Kelebihan (Merah) */}
-        <div className="p-1.5 px-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between text-xs">
+        <div className="p-1.5 px-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/40 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${isOver ? 'bg-rose-600' : 'bg-blue-500'}`} />
             <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
@@ -568,7 +568,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
               <button
                 type="button"
                 onClick={() => openInspectingModal(modalTitle, currTxs)}
-                className="flex-1 flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50/80 hover:bg-slate-100/80 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer group"
+                className="flex-1 flex items-center justify-between py-2 px-3 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-2">
                   <span>{isEn ? 'Transaction Details' : 'Rincian Transaksi'}</span>
@@ -779,7 +779,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                 </div>
 
                 {/* Middle Content: Progress & Numbers */}
-                <div className="bg-slate-50/80 dark:bg-slate-800/40 p-3 rounded-2xl border border-slate-100 dark:border-slate-800/80">
+                <div className="bg-white dark:bg-slate-800/40 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <span className="font-semibold text-slate-500 dark:text-slate-400 text-[11px]">
                       {isEn ? 'Counted Expenses:' : 'Terpakai saat ini:'}
@@ -825,7 +825,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
                         matchingTxs
                       );
                     }}
-                    className="flex-1 flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50/80 hover:bg-slate-100/80 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer group"
+                    className="flex-1 flex items-center justify-between py-2 px-3 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-2">
                       <span>{isEn ? 'Transaction Details' : 'Rincian Transaksi'}</span>

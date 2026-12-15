@@ -392,7 +392,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           if (settings?.cardStyle === 'bordered') {
             metricCardBgClass += "border-2 border-slate-300 dark:border-slate-700 shadow-none";
           } else if (settings?.cardStyle === 'shadowed') {
-            metricCardBgClass += "border border-slate-200/80 dark:border-slate-800/80 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]";
+            metricCardBgClass += "border border-slate-200/80 dark:border-slate-800/80 shadow-xs";
           } else {
             metricCardBgClass += "border border-slate-200/90 dark:border-slate-800/80 shadow-none";
           }
@@ -593,7 +593,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               </div>
 
                               {/* Sisi Kanan: Saldo Dompet Jelas & Tidak Terpotong */}
-                              <div className={`shrink-0 ${settings?.uiStyle === 'clay' ? 'bg-white/70 dark:bg-black/25 border border-black/5 dark:border-white/5' : 'bg-slate-50 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800'} py-1.5 px-3 sm:px-3.5 ${pillRadius}`}>
+                              <div className={`shrink-0 ${settings?.uiStyle === 'clay' ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5' : 'bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'} py-1.5 px-3 sm:px-3.5 ${pillRadius}`}>
                                 <span className="block font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm tracking-tight whitespace-nowrap">
                                   {showHideBalance ? '••••••••' : formatIDR(balanceVal)}
                                 </span>
@@ -661,7 +661,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               </div>
 
                               {/* 3. Saldo Dompet di Bawah (Pill container yang rapi & khas kartu akun) */}
-                              <div className={`w-full ${settings?.uiStyle === 'clay' ? 'bg-white/70 dark:bg-black/25 border border-black/5 dark:border-white/5' : 'bg-slate-50 dark:bg-slate-900/80 border border-slate-200/60 dark:border-slate-800'} py-1 px-1 ${pillRadius}`}>
+                              <div className={`w-full ${settings?.uiStyle === 'clay' ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5' : 'bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'} py-1 px-1 ${pillRadius}`}>
                                 <span className="block font-bold font-mono text-slate-900 dark:text-white text-[9px] xs:text-[10px] sm:text-[11px] tracking-tight truncate w-full">
                                   {showHideBalance ? '••••••' : formatIDR(balanceVal)}
                                 </span>

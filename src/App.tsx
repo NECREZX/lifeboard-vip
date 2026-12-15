@@ -242,7 +242,6 @@ export default function App() {
   const [kelolaSubPage, setKelolaSubPage] = useState<KelolaSubPage>('menu');
   const [activeActivitiesSubTab, setActiveActivitiesSubTab] = useState<'all' | 'agenda' | 'wishlist'>('all');
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [isBottomNavMenuOpen, setIsBottomNavMenuOpen] = useState(false);
   const [isLifeboardDetailActive, setIsLifeboardDetailActive] = useState(false);
   const [lifeboardBackTrigger, setLifeboardBackTrigger] = useState(0);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -499,7 +498,6 @@ export default function App() {
   }, []);
 
   const handleScrollToTop = () => {
-    if (isBottomNavMenuOpen) return;
     window.scrollTo({
       top: 0,
       behavior: 'smooth'
@@ -2222,7 +2220,7 @@ export default function App() {
       } else if (settings.cardStyle === 'bordered') {
         cls += "border-2 border-slate-300 dark:border-slate-700 shadow-none ";
       } else if (settings.cardStyle === 'shadowed') {
-        cls += "border border-slate-200/80 dark:border-slate-800/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] ";
+        cls += "border border-slate-200/80 dark:border-slate-800/80 shadow-xs ";
       }
     }
     
@@ -2327,7 +2325,7 @@ export default function App() {
     let textClass = 'text-white';
     
     if (settings.themeColor === 'custom') {
-      return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} text-white border border-r-0 border-white/20 shadow-[-5px_8px_30px_rgba(0,0,0,0.3)] hover:-translate-x-1 active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer ${isBottomNavMenuOpen ? 'pointer-events-none' : ''}`;
+      return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} text-white border border-r-0 border-white/20 shadow-[-5px_8px_30px_rgba(0,0,0,0.3)] hover:-translate-x-1 active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer`;
     }
 
     switch (settings.themeColor) {
@@ -2353,7 +2351,7 @@ export default function App() {
         break;
     }
 
-    return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} ${colorClass} ${textClass} border border-r-0 ${borderClass} ${glowClass} active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer ${isBottomNavMenuOpen ? 'pointer-events-none' : ''}`;
+    return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} ${colorClass} ${textClass} border border-r-0 ${borderClass} ${glowClass} active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer`;
   };
 
   // --- Filtered Transactions list ---
@@ -2935,7 +2933,6 @@ export default function App() {
             cardStyle={settings.cardStyle}
             isDarkMode={settings.isDarkMode}
             language={settings.language || 'id'}
-            onMenuOpenChange={setIsBottomNavMenuOpen}
             onAddClick={() => {
               if (activeTab === 'aktivitas') {
                 if (activeActivitiesSubTab === 'agenda') openAddModal('aktivitas');
@@ -3379,9 +3376,6 @@ export default function App() {
         <button
           type="button"
           onClick={handleScrollToTop}
-          disabled={isBottomNavMenuOpen}
-          aria-hidden={isBottomNavMenuOpen}
-          tabIndex={isBottomNavMenuOpen ? -1 : 0}
           className={getScrollTopClasses()}
           style={settings.themeColor === 'custom' ? { backgroundColor: getAccentColorHex() } : undefined}
           title="Scroll Ke Atas"

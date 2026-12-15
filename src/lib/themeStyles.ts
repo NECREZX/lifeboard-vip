@@ -99,7 +99,7 @@ export function getCardStyleClass(
   if (cardStyle === 'bordered') {
     cls += 'border-2 border-slate-300 dark:border-slate-700 shadow-none';
   } else if (cardStyle === 'shadowed') {
-    cls += 'border border-slate-200/80 dark:border-slate-800/80 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]';
+    cls += 'border border-slate-200/80 dark:border-slate-800/80 shadow-xs';
   } else {
     cls += 'border border-slate-200/90 dark:border-slate-800/80 shadow-none';
   }
@@ -132,7 +132,7 @@ export function getPanelStyleClass(settings?: Partial<UserSettings>): string {
   if (cardStyle === 'bordered') {
     cls += 'border-2 border-slate-300 dark:border-slate-700 shadow-none';
   } else if (cardStyle === 'shadowed') {
-    cls += 'border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]';
+    cls += 'border border-slate-200/80 dark:border-slate-800 shadow-xs';
   } else {
     cls += 'border border-slate-200/90 dark:border-slate-800 shadow-none';
   }
@@ -172,7 +172,7 @@ export function getFilterCardClass(
   if (cardStyle === 'bordered') {
     cls += 'border-2 border-slate-300 dark:border-slate-700 shadow-none';
   } else if (cardStyle === 'shadowed') {
-    cls += 'border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)]';
+    cls += 'border border-slate-200/80 dark:border-slate-800 shadow-xs';
   } else {
     cls += 'border border-slate-200/90 dark:border-slate-800 shadow-none';
   }

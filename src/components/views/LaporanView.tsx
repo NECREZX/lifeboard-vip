@@ -487,7 +487,7 @@ export function LaporanView({
 
         <div className="w-full pt-1">
           {monthTransactions.length === 0 ? (
-            <div className={`p-8 text-center ${innerCardRadius} border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col items-center justify-center gap-2`}>
+            <div className={`p-8 text-center ${innerCardRadius} border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/30 flex flex-col items-center justify-center gap-2`}>
               <PieChart className="w-8 h-8 text-slate-300 dark:text-slate-600" />
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
                 Belum ada transaksi {selectedType === 'pengeluaran' ? 'pengeluaran' : selectedType === 'pemasukan' ? 'pendapatan' : 'transfer'} di bulan {currentMonthName} {selectedYear}

@@ -297,7 +297,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
         </div>
 
         {/* Badge Kondisi dan Skor / 100 di Bawah Indikator Bar */}
-        <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 mt-3 shadow-2xs">
+        <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-white dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 mt-3 shadow-2xs">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium shrink-0">
               {isEn ? 'Condition:' : 'Kondisi:'}
@@ -318,7 +318,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
         {/* PILAR KONDISI FINANSIAL: Tiap pilar dibingkai kotak berbatas (border) tersendiri agar rapih */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* Pilar 1: Pengendalian Belanja */}
-          <div className={`p-3.5 sm:p-4 rounded-xl ${uiStyle === 'clay' ? 'clay-card-rose' : 'border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/40 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600'} flex items-center justify-between gap-3 transition-colors`}>
+          <div className={`p-3.5 sm:p-4 rounded-xl ${uiStyle === 'clay' ? 'clay-card-rose' : 'border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/40 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600'} flex items-center justify-between gap-3 transition-colors`}>
             <div className="min-w-0">
               <div className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${uiStyle === 'clay' ? 'text-rose-900 dark:text-rose-200' : 'text-slate-500 dark:text-slate-400'}`}>
                 {isEn ? 'Spending Control' : 'Pengendalian Belanja'}
@@ -334,7 +334,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
           </div>
 
           {/* Pilar 2: Kemampuan Menabung */}
-          <div className={`p-3.5 sm:p-4 rounded-xl ${uiStyle === 'clay' ? 'clay-card-emerald' : 'border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/40 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600'} flex items-center justify-between gap-3 transition-colors`}>
+          <div className={`p-3.5 sm:p-4 rounded-xl ${uiStyle === 'clay' ? 'clay-card-emerald' : 'border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/40 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600'} flex items-center justify-between gap-3 transition-colors`}>
             <div className="min-w-0">
               <div className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${uiStyle === 'clay' ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-500 dark:text-slate-400'}`}>
                 {isEn ? 'Savings Capacity' : 'Kemampuan Menabung'}
@@ -350,7 +350,7 @@ export const FinancialHealthCard: React.FC<FinancialHealthCardProps> = ({
           </div>
 
           {/* Pilar 3: Kesiapan Dana Darurat */}
-          <div className={`p-3.5 sm:p-4 rounded-xl ${uiStyle === 'clay' ? 'clay-card-blue' : 'border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/40 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600'} flex items-center justify-between gap-3 transition-colors`}>
+          <div className={`p-3.5 sm:p-4 rounded-xl ${uiStyle === 'clay' ? 'clay-card-blue' : 'border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800/40 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600'} flex items-center justify-between gap-3 transition-colors`}>
             <div className="min-w-0">
               <div className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${uiStyle === 'clay' ? 'text-sky-900 dark:text-sky-200' : 'text-slate-500 dark:text-slate-400'}`}>
                 {isEn ? 'Emergency Preparedness' : 'Kesiapan Dana Darurat'}
