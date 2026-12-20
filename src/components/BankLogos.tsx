@@ -80,7 +80,7 @@ export const DanamonLogo: React.FC<LogoProps> = (props) => (
 
 // 12. Bank Sumsel Babel / BSB Mobile (Official Play Store App Icon)
 export const BSBLogo: React.FC<LogoProps> = (props) => (
-  <BrandBadge src="/brand-logos/bsb.png" alt="Bank Sumsel Babel Mobile (BSB)" {...props} />
+  <BrandBadge src="/brand-logos/bsb.png?v=2" alt="Bank Sumsel Babel Mobile (BSB)" {...props} />
 );
 export const NeoLogo = BSBLogo;
 
