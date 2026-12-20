@@ -528,12 +528,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   const isExtra = settings?.cardRadius === 'extra';
                   const isClay = settings?.uiStyle === 'clay';
 
-                  // Distinct, unmistakable radius scale across Sharp / Rounded / Extra
+                  // Distinct, unmistakable radius scale on cards & balance pills across Sharp / Rounded / Extra
                   const cardRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-3xl' : 'rounded-xl';
-                  const bankTopRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-t-3xl' : 'rounded-t-xl';
-                  const bankBottomRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-b-3xl' : 'rounded-b-xl';
-                  const logoRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-full' : 'rounded-xl';
                   const pillRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-full' : 'rounded-lg';
+                  // Keep logo corners gently rounded so square/Play-Store icons never get clipped in rounded or extra mode
+                  const logoRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-xl' : 'rounded-lg';
 
                   const clayWalletPalettes = [
                     'clay-card-blue',
@@ -555,51 +554,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </div>
 
                       {group.key === 'Bank' ? (
-                        /* BANK: Kartu Putih Bertumpuk Presisi — bagian bawah kartu atas rata agar tak ada sudut ganda menonjol */
-                        <div className="relative flex flex-col">
+                        /* BANK: Daftar Kartu Putih Terpisah & Rapi dengan List Warna di Pinggir Kiri */
+                        <div className="flex flex-col gap-2 sm:gap-2.5">
                           {group.items.map((w: any, wIdx: number) => {
                             const balanceVal = w.currentBalance ?? w.initialBalance;
                             const cardColor = w.color || '#0284c7';
                             const isBrandLogo = !!BRAND_LOGOS_MAP[w.icon];
-                            const isLast = wIdx === group.items.length - 1;
                             const walletBgClass = isClay
                               ? clayWalletPalettes[wIdx % clayWalletPalettes.length]
                               : 'bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-slate-800';
-
-                            // Exact corner-matched overlap: every visible card has identical height & zero double-corner gap
-                            const bankOverlapClass =
-                              wIdx === 0
-                                ? ''
-                                : isSharp
-                                  ? '-mt-px'
-                                  : isExtra
-                                    ? '-mt-6'
-                                    : '-mt-3';
-
-                            const bankPaddingClass = isExtra
-                              ? isLast
-                                ? 'pl-4 pr-3.5 py-4'
-                                : 'pl-4 pr-3.5 pt-4 pb-[40px]'
-                              : isSharp
-                                ? 'px-3.5 py-3.5'
-                                : isLast
-                                  ? 'px-3.5 py-3.5'
-                                  : 'px-3.5 pt-3.5 pb-[26px]';
-
-                            const bankCornerClass = isLast
-                              ? `${bankTopRadius} ${bankBottomRadius}`
-                              : `${bankTopRadius} rounded-b-none border-b-0`;
 
                             return (
                               <div
                                 key={w.id}
                                 onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
-                                style={{ zIndex: wIdx + 1 }}
-                                className={`group relative overflow-hidden ${bankCornerClass} ${walletBgClass} ${bankOverlapClass} ${
-                                  wIdx > 0
-                                    ? 'shadow-[0_-4px_12px_rgba(15,23,42,0.08)] dark:shadow-[0_-6px_16px_rgba(0,0,0,0.45)]'
-                                    : ''
-                                } ${bankPaddingClass} flex items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer select-none active:scale-[0.99]`}
+                                className={`group relative overflow-hidden ${cardRadius} ${walletBgClass} ${
+                                  isExtra ? 'pl-4 pr-3.5 py-3.5' : 'px-3.5 py-3.5'
+                                } flex items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer select-none active:scale-[0.99]`}
                                 title={`Klik untuk kelola dompet ${w.name}`}
                               >
                                 {/* Left Indicator Strip */}
@@ -610,12 +581,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   />
                                 )}
 
-                                {/* Sisi Kiri: Logo Presisi & Nama Bank */}
+                                {/* Sisi Kiri: Logo Utuh (Tidak Terpotong) & Nama Bank */}
                                 <div className="flex items-center gap-3 min-w-0 pl-1">
                                   <div
-                                    className={`w-10 h-10 ${logoRadius} flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                                    className={`w-10 h-10 ${logoRadius} flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
                                       isBrandLogo
-                                        ? 'ring-1 ring-inset ring-black/10 dark:ring-white/12'
+                                        ? ''
                                         : isClay
                                           ? 'bg-white/90 dark:bg-black/30 shadow-xs'
                                           : ''
@@ -624,7 +595,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   >
                                     <IconRenderer
                                       name={w.icon || 'Wallet'}
-                                      className={isBrandLogo ? 'w-full h-full block object-cover rounded-none scale-[1.08]' : 'w-5 h-5'}
+                                      className={isBrandLogo ? `w-full h-full block object-contain ${logoRadius}` : 'w-5 h-5'}
                                     />
                                   </div>
                                   <h4 className="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-snug truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
@@ -676,12 +647,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   />
                                 )}
 
-                                {/* Atas: Icon Presisi & Nama E-Wallet */}
+                                {/* Atas: Icon Utuh (Tidak Terpotong) & Nama E-Wallet */}
                                 <div className="flex items-center gap-2.5 min-w-0 pt-0.5">
                                   <div
-                                    className={`w-9 h-9 sm:w-10 sm:h-10 ${logoRadius} flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                                    className={`w-9 h-9 sm:w-10 sm:h-10 ${logoRadius} flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
                                       isBrandLogo
-                                        ? 'ring-1 ring-inset ring-black/10 dark:ring-white/12'
+                                        ? ''
                                         : isClay
                                           ? 'bg-white/90 dark:bg-black/30 shadow-xs'
                                           : ''
@@ -690,7 +661,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   >
                                     <IconRenderer
                                       name={w.icon || 'Wallet'}
-                                      className={isBrandLogo ? 'w-full h-full block object-cover rounded-none scale-[1.08]' : 'w-4.5 h-4.5 sm:w-5 sm:h-5'}
+                                      className={isBrandLogo ? `w-full h-full block object-contain ${logoRadius}` : 'w-4.5 h-4.5 sm:w-5 sm:h-5'}
                                     />
                                   </div>
                                   <h4 className="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-tight truncate flex-1 min-w-0 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
@@ -730,7 +701,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                 key={w.id}
                                 onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
                                 className={`group relative overflow-hidden ${cardRadius} ${walletBgClass} ${
-                                  isExtra ? 'pl-4 pr-3.5 py-4' : 'px-3.5 py-3.5'
+                                  isExtra ? 'pl-4 pr-3.5 py-3.5' : 'px-3.5 py-3.5'
                                 } flex items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer select-none active:scale-[0.99]`}
                                 title={`Klik untuk kelola dompet ${w.name}`}
                               >
@@ -742,12 +713,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   />
                                 )}
 
-                                {/* Sisi Kiri: Logo Presisi & Nama Dompet */}
+                                {/* Sisi Kiri: Logo Utuh (Tidak Terpotong) & Nama Dompet */}
                                 <div className="flex items-center gap-3 min-w-0 pl-1">
                                   <div
-                                    className={`w-10 h-10 ${logoRadius} flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                                    className={`w-10 h-10 ${logoRadius} flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
                                       isBrandLogo
-                                        ? 'ring-1 ring-inset ring-black/10 dark:ring-white/12'
+                                        ? ''
                                         : isClay
                                           ? 'bg-white/90 dark:bg-black/30 shadow-xs'
                                           : ''
@@ -756,7 +727,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   >
                                     <IconRenderer
                                       name={w.icon || 'Wallet'}
-                                      className={isBrandLogo ? 'w-full h-full block object-cover rounded-none scale-[1.08]' : 'w-5 h-5'}
+                                      className={isBrandLogo ? `w-full h-full block object-contain ${logoRadius}` : 'w-5 h-5'}
                                     />
                                   </div>
                                   <h4 className="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-snug truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
