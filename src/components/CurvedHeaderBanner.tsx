@@ -11,7 +11,7 @@ interface CurvedHeaderBannerProps {
  *
  * Uses exact circular pixel radii on a fixed 56px box (52px visible below header after -mt-1)
  * so left & right curves are dead-symmetrical across every viewport width. Every overlapping
- * card starts at y=14px (-mt-[38px]) and has min-height 52px (bottom >= 66px), so the bottom
+ * card starts at y=14px (-mt-[38px]) and has outer height 54px (bottom >= 68px), so the bottom
  * of the banner is ALWAYS cleanly covered with zero ugly sliver peeking out underneath.
  *
  * - sharp:   0px flat edge
@@ -89,24 +89,26 @@ export const SubMenuFloatingSheet: React.FC<SubMenuFloatingSheetProps> = ({
   const cardRadius: CardRadius = settings?.cardRadius || 'rounded';
   const activeThemeColor = getEffectiveThemeColor(settings);
 
+  // Sheet apex sits uniformly 48px below the fixed navbar header —
+  // lower and more breathable than hugging the navbar, yet clearly taller than main Pengaturan (127–164px).
   const capConfig =
     cardRadius === 'sharp'
-      ? { backdropH: 0, capH: 0, cornerR: 0 }
+      ? { backdropH: 48, capH: 0, cornerR: 0 }
       : cardRadius === 'extra'
-        ? { backdropH: 52, capH: 48, cornerR: 48 }
-        : { backdropH: 32, capH: 28, cornerR: 28 };
+        ? { backdropH: 96, capH: 48, cornerR: 48 }
+        : { backdropH: 76, capH: 28, cornerR: 28 };
 
   return (
     <div className="flex flex-col" id={id}>
-      {cardRadius !== 'sharp' && (
-        <div
-          className="relative -mx-4 sm:-mx-6 -mt-1 z-0 pointer-events-none select-none overflow-hidden"
-          style={{
-            height: `${capConfig.backdropH + 4}px`,
-            backgroundColor: activeThemeColor,
-          }}
-          aria-hidden="true"
-        >
+      <div
+        className="relative -mx-4 sm:-mx-6 -mt-1 z-0 pointer-events-none select-none overflow-hidden"
+        style={{
+          height: `${capConfig.backdropH + 4}px`,
+          backgroundColor: activeThemeColor,
+        }}
+        aria-hidden="true"
+      >
+        {cardRadius !== 'sharp' && (
           <div
             className="absolute inset-x-0 -bottom-px bg-white dark:bg-[#121212]"
             style={{
@@ -115,11 +117,11 @@ export const SubMenuFloatingSheet: React.FC<SubMenuFloatingSheetProps> = ({
               borderTopRightRadius: `${capConfig.cornerR}px`,
             }}
           />
-        </div>
-      )}
+        )}
+      </div>
 
       <div
-        className={`relative z-10 -mx-4 sm:-mx-6 bg-white dark:bg-[#121212] min-h-[calc(100dvh-64px)] px-4 sm:px-5 ${
+        className={`relative z-10 -mx-4 sm:-mx-6 bg-white dark:bg-[#121212] min-h-[calc(100dvh-112px)] px-4 sm:px-5 ${
           cardRadius === 'sharp' ? 'pt-5 sm:pt-6' : 'pt-2 sm:pt-3'
         } pb-28 overflow-x-clip ${contentClassName}`}
       >

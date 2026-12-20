@@ -261,19 +261,19 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
     const isActive = txTypeFilter === tab;
     if (!isActive) {
       return isClay
-        ? `clay-button text-slate-600 dark:text-slate-400 font-medium ${tabPillRadius} transition-all duration-150`
-        : `text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 ${tabPillRadius} transition-all duration-150`;
+        ? `border border-transparent clay-button text-slate-500 dark:text-slate-400 font-bold ${tabPillRadius} transition-colors duration-150`
+        : `border border-transparent text-slate-500 dark:text-slate-400 font-bold hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/40 ${tabPillRadius} transition-colors duration-150`;
     }
     if (tab === 'semua') {
-      return `bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+      return `border bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs border-slate-300/80 dark:border-slate-600 font-bold ${tabPillRadius} transition-colors duration-150`;
     }
     if (tab === 'pemasukan') {
-      return `bg-emerald-600 dark:bg-emerald-500 text-white font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+      return `border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 shadow-xs border-emerald-200/80 dark:border-emerald-900/50 font-bold ${tabPillRadius} transition-colors duration-150`;
     }
     if (tab === 'pengeluaran') {
-      return `bg-rose-600 dark:bg-rose-500 text-white font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+      return `border bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 shadow-xs border-rose-200/80 dark:border-rose-900/50 font-bold ${tabPillRadius} transition-colors duration-150`;
     }
-    return `bg-blue-600 dark:bg-blue-500 text-white font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+    return `border bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 shadow-xs border-sky-200/80 dark:border-sky-900/50 font-bold ${tabPillRadius} transition-colors duration-150`;
   };
 
   return (

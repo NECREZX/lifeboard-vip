@@ -127,7 +127,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
           placeholder="Cari notifikasi berdasarkan judul atau pesan..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className={`w-full h-[52px] ${settings?.cardRadius === 'extra' ? 'pl-11 pr-10' : 'pl-10 pr-9'} py-2.5 text-xs font-medium ${searchRadiusClass} border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition shadow-sm`}
+          className={`w-full h-[54px] ${settings?.cardRadius === 'extra' ? 'pl-11 pr-10' : 'pl-10 pr-9'} py-2.5 text-xs font-medium ${searchRadiusClass} border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition shadow-sm`}
         />
         {searchQuery && (
           <button
