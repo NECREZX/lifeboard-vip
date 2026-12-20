@@ -24,6 +24,7 @@ import {
   getButtonClass, 
   getInputClass 
 } from '../../lib/themeStyles';
+import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass, getBannerCardRadiusClass } from '../CurvedHeaderBanner';
 
 interface TransactionsViewProps {
   transactions: Transaction[];
@@ -251,11 +252,76 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
   const buttonRadiusClass = getRadiusClass('button', cardRadius);
   const smallRadiusClass = buttonRadiusClass;
   const iconRadiusClass = getRadiusClass('icon', cardRadius);
+  const filterOverlapClass = getBannerOverlapClass(settings?.cardRadius);
+  const contentGapClass = getBannerContentGapClass(settings?.cardRadius);
+  const filterCardRadius = getBannerCardRadiusClass(settings?.cardRadius);
+  const tabPillRadius = cardRadius === 'sharp' ? 'rounded-none' : cardRadius === 'extra' ? 'rounded-full' : 'rounded-xl';
+
+  const getTxTabClass = (tab: 'semua' | 'pemasukan' | 'pengeluaran' | 'transfer') => {
+    const isActive = txTypeFilter === tab;
+    if (!isActive) {
+      return isClay
+        ? `clay-button text-slate-600 dark:text-slate-400 font-medium ${tabPillRadius} transition-all duration-150`
+        : `text-slate-600 dark:text-slate-400 font-medium hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 ${tabPillRadius} transition-all duration-150`;
+    }
+    if (tab === 'semua') {
+      return `bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+    }
+    if (tab === 'pemasukan') {
+      return `bg-emerald-600 dark:bg-emerald-500 text-white font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+    }
+    if (tab === 'pengeluaran') {
+      return `bg-rose-600 dark:bg-rose-500 text-white font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+    }
+    return `bg-blue-600 dark:bg-blue-500 text-white font-bold shadow-xs ${tabPillRadius} transition-all duration-150`;
+  };
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5 pb-32 sm:pb-36" id="view-transactions">
+    <div className="flex flex-col pb-32 sm:pb-36" id="view-transactions">
+      {/* Banner Navbar Header Melengkung ke Bawah (Seragam di semua menu) */}
+      <CurvedHeaderBanner settings={settings} />
+
       {/* ========================================================
-          1. SEARCH BAR DENGAN RESET FILTER BUTTON (GLOBAL SEARCH)
+          1. FILTER TIPE (Semua, Pendapatan, Pengeluaran, Transfer) — MENIMPA BANNER HEADER
+          ======================================================== */}
+      <div
+        className={`relative z-20 ${filterOverlapClass} bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 ${filterCardRadius} shadow-sm p-1.5 min-h-[52px] flex items-center justify-between gap-1 w-full`}
+      >
+        <button
+          type="button"
+          onClick={() => setTxTypeFilter('semua')}
+          className={`flex-1 min-w-0 min-h-[40px] py-2 px-1 text-[11px] sm:text-xs text-center whitespace-nowrap truncate cursor-pointer ${getTxTabClass('semua')}`}
+        >
+          Semua
+        </button>
+        <button
+          type="button"
+          onClick={() => setTxTypeFilter('pemasukan')}
+          className={`flex-1 min-w-0 min-h-[40px] py-2 px-1 text-[11px] sm:text-xs text-center whitespace-nowrap truncate cursor-pointer ${getTxTabClass('pemasukan')}`}
+        >
+          Pendapatan
+        </button>
+        <button
+          type="button"
+          onClick={() => setTxTypeFilter('pengeluaran')}
+          className={`flex-1 min-w-0 min-h-[40px] py-2 px-1 text-[11px] sm:text-xs text-center whitespace-nowrap truncate cursor-pointer ${getTxTabClass('pengeluaran')}`}
+        >
+          Pengeluaran
+        </button>
+        <button
+          type="button"
+          onClick={() => setTxTypeFilter('transfer')}
+          className={`flex-1 min-w-0 min-h-[40px] py-2 px-1 text-[11px] sm:text-xs text-center whitespace-nowrap truncate cursor-pointer ${getTxTabClass('transfer')}`}
+        >
+          Transfer
+        </button>
+      </div>
+
+      {/* Konten Utama Transaksi */}
+      <div className={`flex flex-col gap-4 sm:gap-5 ${contentGapClass}`}>
+
+      {/* ========================================================
+          2. SEARCH BAR DENGAN RESET FILTER BUTTON (DI BAWAH FILTER TIPE)
           ======================================================== */}
       <div className="flex items-center gap-2 sm:gap-2.5 w-full">
         <div className="relative flex-1 min-w-0 transition-all duration-200">
@@ -265,7 +331,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
             placeholder="Cari transaksi berdasarkan judul..."
             value={txSearch}
             onChange={(e) => setTxSearch(e.target.value)}
-            className={`w-full pl-10 pr-9 py-2.5 text-xs font-medium ${getInputClass(settings)} transition-all focus:outline-none focus:ring-2 focus:ring-rose-500/20`}
+            className={`w-full pl-10 pr-9 py-2.5 text-xs font-medium ${getInputClass(settings)} shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-rose-500/20`}
           />
           {txSearch && (
             <button
@@ -283,47 +349,13 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
           <button
             type="button"
             onClick={handleResetAllFilters}
-            className={`flex items-center gap-1.5 px-3 py-2.5 ${buttonRadiusClass} text-xs font-bold text-rose-500 hover:text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/50 hover:scale-[1.02] active:scale-95 transition-all duration-200 shrink-0 cursor-pointer whitespace-nowrap animate-in fade-in zoom-in-95`}
+            className={`flex items-center gap-1.5 px-3 py-2.5 ${buttonRadiusClass} text-xs font-bold text-rose-500 hover:text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/50 shadow-xs hover:scale-[1.02] active:scale-95 transition-all duration-200 shrink-0 cursor-pointer whitespace-nowrap animate-in fade-in zoom-in-95`}
             title="Reset Filter Aktif"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset ({activeFilterCount})</span>
           </button>
         )}
-      </div>
-
-      {/* ========================================================
-          2. TYPE FILTER TABS (Semua, Pendapatan, Pengeluaran, Transfer)
-          ======================================================== */}
-      <div className={`${getPanelStyleClass(settings)} p-1.5 flex items-center justify-between gap-1 w-full`}>
-        <button
-          type="button"
-          onClick={() => setTxTypeFilter('semua')}
-          className={`flex-1 py-2 px-1 text-xs text-center cursor-pointer ${getSegmentedTabClass(settings, txTypeFilter === 'semua', 'indigo')}`}
-        >
-          Semua
-        </button>
-        <button
-          type="button"
-          onClick={() => setTxTypeFilter('pemasukan')}
-          className={`flex-1 py-2 px-1 text-xs text-center cursor-pointer ${getSegmentedTabClass(settings, txTypeFilter === 'pemasukan', 'emerald')}`}
-        >
-          Pendapatan
-        </button>
-        <button
-          type="button"
-          onClick={() => setTxTypeFilter('pengeluaran')}
-          className={`flex-1 py-2 px-1 text-xs text-center cursor-pointer ${getSegmentedTabClass(settings, txTypeFilter === 'pengeluaran', 'rose')}`}
-        >
-          Pengeluaran
-        </button>
-        <button
-          type="button"
-          onClick={() => setTxTypeFilter('transfer')}
-          className={`flex-1 py-2 px-1 text-xs text-center cursor-pointer ${getSegmentedTabClass(settings, txTypeFilter === 'transfer', 'blue')}`}
-        >
-          Transfer
-        </button>
       </div>
 
       {/* ========================================================
@@ -968,6 +1000,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
         })(),
         document.body
       )}
+      </div>
     </div>
   );
 });

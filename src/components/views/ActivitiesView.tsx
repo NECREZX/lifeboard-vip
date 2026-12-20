@@ -19,7 +19,8 @@ import {
 import { Activity, Wishlist } from '../../types';
 import { formatIDR } from '../../lib/formatters';
 import { WishlistIcon } from '../CustomIcons';
-import { getRadiusClass, getFilterButtonClass, CLAY_PALETTE } from '../../lib/themeStyles';
+import { getRadiusClass, CLAY_PALETTE } from '../../lib/themeStyles';
+import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass, getBannerCardRadiusClass } from '../CurvedHeaderBanner';
 
 interface ActivitiesViewProps {
   activities: Activity[];
@@ -157,67 +158,97 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
     });
   }, [activities, wishlists, currentType, statusFilter]);
 
-  return (
-    <div className="flex flex-col gap-6" id="view-activities">
-      {/* =======================================================
-          1. FILTER BAR (DIPALING ATAS): TIPE & STATUS MENYATU
-         ======================================================= */}
-      <div className="flex items-center justify-end w-full">
-        <div className="grid grid-cols-2 sm:flex sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-          {/* Tipe Selector: Semua, Agenda Kerja, Wishlist */}
-          <div className={getFilterButtonClass(settings, 'indigo')}>
-            <span className={`text-[9px] sm:text-[10px] font-extrabold ${isClay ? 'text-indigo-950/70 dark:text-indigo-200/70' : 'text-slate-400 dark:text-slate-500'} uppercase tracking-wider shrink-0`}>
-              Tipe:
-            </span>
-            <div className="relative flex items-center min-w-0 flex-1 justify-end">
-              <select
-                value={currentType}
-                onChange={(e) => handleTypeChange(e.target.value as 'all' | 'agenda' | 'wishlist')}
-                className={`text-[11px] sm:text-xs font-bold bg-transparent border-none ${isClay ? 'text-indigo-950 dark:text-indigo-100 font-extrabold' : 'text-slate-700 dark:text-slate-200'} focus:outline-none cursor-pointer py-0 pl-1 pr-4 min-w-0 w-full truncate text-right appearance-none`}
-              >
-                <option value="all">Semua</option>
-                <option value="agenda">Agenda Kerja</option>
-                <option value="wishlist">Daftar Keinginan</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-0 shrink-0" />
-            </div>
-          </div>
+  const filterOverlapClass = getBannerOverlapClass(settings?.cardRadius);
+  const contentGapClass = getBannerContentGapClass(settings?.cardRadius);
+  const filterCardRadius = getBannerCardRadiusClass(settings?.cardRadius);
+  const selectedTypeLabel = currentType === 'agenda' ? 'Agenda Kerja' : currentType === 'wishlist' ? 'Daftar Keinginan' : 'Semua Tipe';
+  const selectedStatusLabel =
+    statusFilter === 'all'
+      ? 'Semua Status'
+      : statusFilter === 'pending'
+        ? currentType === 'agenda'
+          ? 'Belum Selesai'
+          : currentType === 'wishlist'
+            ? 'Rencana'
+            : 'Belum / Rencana'
+        : currentType === 'agenda'
+          ? 'Selesai'
+          : currentType === 'wishlist'
+            ? 'Terbeli'
+            : 'Selesai / Terbeli';
 
-          {/* Status Selector Dropdown Card */}
-          <div className={getFilterButtonClass(settings, 'purple')}>
-            <span className={`text-[9px] sm:text-[10px] font-extrabold ${isClay ? 'text-purple-950/70 dark:text-purple-200/70' : 'text-slate-400 dark:text-slate-500'} uppercase tracking-wider shrink-0`}>
-              Status:
-            </span>
-            <div className="relative flex items-center min-w-0 flex-1 justify-end">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className={`text-[11px] sm:text-xs font-bold bg-transparent border-none ${isClay ? 'text-purple-950 dark:text-purple-100 font-extrabold' : 'text-slate-700 dark:text-slate-200'} focus:outline-none cursor-pointer py-0 pl-1 pr-4 min-w-0 w-full truncate text-right appearance-none`}
-              >
-                <option value="all">Semua Status</option>
-                {currentType === 'agenda' ? (
-                  <>
-                    <option value="pending">Belum Selesai</option>
-                    <option value="completed">Selesai</option>
-                  </>
-                ) : currentType === 'wishlist' ? (
-                  <>
-                    <option value="pending">Rencana (Belum Terbeli)</option>
-                    <option value="completed">Sudah Terbeli</option>
-                  </>
-                ) : (
-                  <>
-                    <option value="pending">Belum Selesai / Rencana</option>
-                    <option value="completed">Selesai / Terbeli</option>
-                  </>
-                )}
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-0 shrink-0" />
+  return (
+    <div className="flex flex-col" id="view-activities">
+      {/* Banner Navbar Header Melengkung ke Bawah (Seragam di semua menu) */}
+      <CurvedHeaderBanner settings={settings} />
+
+      {/* =======================================================
+          1. FILTER BAR TERPADU & SIMETRIS (TEKS SAJA, MENIMPA BANNER HEADER)
+         ======================================================= */}
+      <div
+        className={`relative z-20 ${filterOverlapClass} w-full bg-white dark:bg-slate-900 ${filterCardRadius} border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden`}
+      >
+        <div className="grid grid-cols-2 divide-x divide-slate-200/80 dark:divide-slate-800 min-h-[52px]">
+          {/* Kiri: Filter Tipe */}
+          <label className={`relative flex items-center justify-between gap-2 ${cardRadius === 'extra' ? 'pl-5 pr-4 sm:pl-6 sm:pr-4' : 'px-4'} py-2 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors min-w-0 select-none`}>
+            <div className="flex flex-col min-w-0 flex-1 leading-tight">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Tipe</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                {selectedTypeLabel}
+              </span>
             </div>
-          </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <select
+              value={currentType}
+              onChange={(e) => handleTypeChange(e.target.value as 'all' | 'agenda' | 'wishlist')}
+              aria-label="Filter Tipe Aktivitas"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            >
+              <option value="all">Semua Tipe</option>
+              <option value="agenda">Agenda Kerja</option>
+              <option value="wishlist">Daftar Keinginan</option>
+            </select>
+          </label>
+
+          {/* Kanan: Filter Status */}
+          <label className={`relative flex items-center justify-between gap-2 ${cardRadius === 'extra' ? 'pl-4 pr-5 sm:pl-4 sm:pr-6' : 'px-4'} py-2 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors min-w-0 select-none`}>
+            <div className="flex flex-col min-w-0 flex-1 leading-tight">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Status</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                {selectedStatusLabel}
+              </span>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter Status Aktivitas"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            >
+              <option value="all">Semua Status</option>
+              {currentType === 'agenda' ? (
+                <>
+                  <option value="pending">Belum Selesai</option>
+                  <option value="completed">Selesai</option>
+                </>
+              ) : currentType === 'wishlist' ? (
+                <>
+                  <option value="pending">Rencana (Belum Terbeli)</option>
+                  <option value="completed">Sudah Terbeli</option>
+                </>
+              ) : (
+                <>
+                  <option value="pending">Belum Selesai / Rencana</option>
+                  <option value="completed">Selesai / Terbeli</option>
+                </>
+              )}
+            </select>
+          </label>
         </div>
       </div>
 
+      {/* Konten Utama Aktivitas */}
+      <div className={`flex flex-col gap-6 ${contentGapClass}`}>
       {/* =======================================================
           2. CARD RINGKASAN (SUMMARY CARDS SEJAJAR 3 KOLOM)
          ======================================================= */}
@@ -776,6 +807,7 @@ export const ActivitiesView: React.FC<ActivitiesViewProps> = ({
             }
           })
         )}
+      </div>
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import { Transaction, Category, IncomeSource, Wallet, UserSettings } from '../..
 import { IconRenderer } from '../IconRenderer';
 import { formatIDR } from '../../lib/formatters';
 import { CategoryBarChart, SourceBarChart, TransferBarChart } from '../InteractiveCharts';
+import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass } from '../CurvedHeaderBanner';
 
 interface LaporanViewProps {
   transactions: Transaction[];
@@ -243,74 +244,84 @@ export function LaporanView({
   // Card styling tokens based on settings
   const btnRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
   const innerCardRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
+  const monthCardRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-full' : 'rounded-2xl';
+  const monthBtnRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-full' : 'rounded-xl';
+  const monthCardPadding = settings?.cardRadius === 'extra' ? 'px-3.5 py-2 sm:px-4 sm:py-2.5' : 'p-2 sm:p-2.5';
+  const monthOverlapClass = getBannerOverlapClass(settings?.cardRadius);
+  const contentGapClass = getBannerContentGapClass(settings?.cardRadius);
 
   return (
-    <div className="flex flex-col gap-4 pb-32">
-      {/* 1. Top Main Control Card */}
-      {/* Wraps: Month Ruler/Slider, Pengeluaran/Pendapatan Tabs, and Total Summary */}
-      <div className={`${getCardClasses()} p-4 sm:p-6 space-y-4`}>
-        
-        {/* Month Selector Ruler Tape */}
-        <div className={`flex items-center justify-between gap-2 bg-white dark:bg-slate-900 p-2 sm:p-2.5 ${innerCardRadius} border border-slate-200/80 dark:border-slate-800 select-none`}>
-          {/* Left button */}
-          <button
-            type="button"
-            onClick={handlePrevMonth}
-            className={`w-8 h-8 sm:w-9 sm:h-9 ${btnRadius} bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-colors cursor-pointer shrink-0`}
-            title="Bulan Sebelumnya"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+    <div className="flex flex-col pb-32" id="view-laporan">
+      {/* Banner Navbar Header Melengkung ke Bawah (Seragam di semua menu) */}
+      <CurvedHeaderBanner settings={settings} />
 
-          {/* Center Ruler / Scale */}
-          <div className="flex-1 flex flex-col items-center justify-center overflow-hidden px-2">
-            {/* Top Indicator notch */}
-            <div className="w-0.5 h-1.5 bg-slate-400 dark:bg-slate-500 rounded-full mb-1" />
+      {/* Pill Filter Bulan di Luar Card — Menimpa Bagian Bawah Banner Navbar Header */}
+      <div className={`relative z-20 ${monthOverlapClass} flex items-center justify-between gap-2 bg-white dark:bg-slate-900 ${monthCardPadding} ${monthCardRadius} border border-slate-200/90 dark:border-slate-800 shadow-sm select-none`}>
+        {/* Left button */}
+        <button
+          type="button"
+          onClick={handlePrevMonth}
+          className={`w-8 h-8 sm:w-9 sm:h-9 ${monthBtnRadius} bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-colors cursor-pointer shrink-0`}
+          title="Bulan Sebelumnya"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
 
-            {/* Month labels */}
-            <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm">
-              <span 
-                onClick={handlePrevMonth}
-                className="text-slate-400 dark:text-slate-500 text-[11px] sm:text-xs font-medium cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors truncate max-w-[70px] sm:max-w-none text-center"
-              >
-                {prevMonthLabel}
-              </span>
-              <span className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
-                {MONTH_SHORT_ID[selectedMonth - 1]} {selectedYear}
-              </span>
-              <span 
-                onClick={handleNextMonth}
-                className="text-slate-400 dark:text-slate-500 text-[11px] sm:text-xs font-medium cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors truncate max-w-[70px] sm:max-w-none text-center"
-              >
-                {nextMonthLabel}
-              </span>
-            </div>
+        {/* Center Ruler / Scale */}
+        <div className="flex-1 flex flex-col items-center justify-center overflow-hidden px-2">
+          {/* Top Indicator notch */}
+          <div className="w-0.5 h-1.5 bg-slate-400 dark:bg-slate-500 rounded-full mb-1" />
 
-            {/* Ruler Ticks Simulation */}
-            <div className="flex items-end justify-center gap-1 sm:gap-1.5 mt-1.5 pt-1 border-t border-slate-200 dark:border-slate-700/80 w-full max-w-[220px]">
-              <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
-              <div className="w-0.5 h-1.5 bg-slate-300 dark:bg-slate-600" />
-              <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
-              <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
-              {/* Active Center Red/Theme Notch */}
-              <div className="w-1 h-3 bg-rose-500 rounded-full shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
-              <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
-              <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
-              <div className="w-0.5 h-1.5 bg-slate-300 dark:bg-slate-600" />
-              <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
-            </div>
+          {/* Month labels */}
+          <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm">
+            <span 
+              onClick={handlePrevMonth}
+              className="text-slate-400 dark:text-slate-500 text-[11px] sm:text-xs font-medium cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors truncate max-w-[70px] sm:max-w-none text-center"
+            >
+              {prevMonthLabel}
+            </span>
+            <span className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
+              {MONTH_SHORT_ID[selectedMonth - 1]} {selectedYear}
+            </span>
+            <span 
+              onClick={handleNextMonth}
+              className="text-slate-400 dark:text-slate-500 text-[11px] sm:text-xs font-medium cursor-pointer hover:text-slate-600 dark:hover:text-slate-300 transition-colors truncate max-w-[70px] sm:max-w-none text-center"
+            >
+              {nextMonthLabel}
+            </span>
           </div>
 
-          {/* Right button */}
-          <button
-            type="button"
-            onClick={handleNextMonth}
-            className={`w-8 h-8 sm:w-9 sm:h-9 ${btnRadius} bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-colors cursor-pointer shrink-0`}
-            title="Bulan Berikutnya"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          {/* Ruler Ticks Simulation */}
+          <div className="flex items-end justify-center gap-1 sm:gap-1.5 mt-1.5 pt-1 border-t border-slate-200 dark:border-slate-700/80 w-full max-w-[220px]">
+            <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-0.5 h-1.5 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
+            {/* Active Center Red/Theme Notch */}
+            <div className="w-1 h-3 bg-rose-500 rounded-full shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
+            <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-0.5 h-1.5 bg-slate-300 dark:bg-slate-600" />
+            <div className="w-0.5 h-1 bg-slate-300 dark:bg-slate-600" />
+          </div>
         </div>
+
+        {/* Right button */}
+        <button
+          type="button"
+          onClick={handleNextMonth}
+          className={`w-8 h-8 sm:w-9 sm:h-9 ${monthBtnRadius} bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition-colors cursor-pointer shrink-0`}
+          title="Bulan Berikutnya"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Konten Utama Laporan */}
+      <div className={`flex flex-col gap-4 ${contentGapClass}`}>
+      {/* 1. Top Main Control Card */}
+      {/* Wraps: Pengeluaran/Transfer/Pendapatan Tabs and Total Summary */}
+      <div className={`${getCardClasses()} p-4 sm:p-6 space-y-4`}>
 
         {/* Segmented Control Tabs: Pengeluaran / Transfer / Pendapatan */}
         <div className={`grid grid-cols-3 p-1 ${innerCardRadius} bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 select-none`}>
@@ -740,6 +751,7 @@ export function LaporanView({
           </div>
         </div>
       )}
+      </div>
 
     </div>
   );

@@ -19,10 +19,10 @@ import {
 } from '../../lib/budgetUtils';
 import { 
   getRadiusClass, 
-  getFilterButtonClass, 
   getSegmentedTabClass, 
   CLAY_PALETTE 
 } from '../../lib/themeStyles';
+import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass, getBannerCardRadiusClass } from '../CurvedHeaderBanner';
 
 interface BudgetsViewProps {
   budgets: Budget[];
@@ -445,53 +445,69 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
   const btnRadius = getRadiusClass('button', cardRadius);
   const pillRadius = getRadiusClass('pill', cardRadius);
   const iconRadius = getRadiusClass('icon', cardRadius);
+  const filterOverlapClass = getBannerOverlapClass(settings?.cardRadius);
+  const contentGapClass = getBannerContentGapClass(settings?.cardRadius);
+  const filterCardRadius = getBannerCardRadiusClass(settings?.cardRadius);
+  const selectedWalletShortLabel = selectedWalletId === 'all' ? (isEn ? 'All Wallets' : 'Semua Dompet') : currentWalletName;
 
   return (
-    <div className="flex flex-col gap-5" id="view-budgeting">
-      {/* Filter Selectors */}
-      <div className="flex items-center justify-end w-full">
-        <div className="grid grid-cols-2 sm:flex sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-          {/* Wallet Selector Dropdown */}
-          <div className={getFilterButtonClass(settings, 'indigo')}>
-            <span className={`text-[9px] sm:text-[10px] font-extrabold ${isClay ? 'text-indigo-900/70 dark:text-indigo-200/70' : 'text-slate-400 dark:text-slate-500'} uppercase tracking-wider shrink-0`}>
-              {isEn ? 'Wallet:' : 'Dompet:'}
-            </span>
-            <div className="relative flex items-center min-w-0 flex-1 justify-end">
-              <select
-                value={selectedWalletId}
-                onChange={(e) => setSelectedWalletId(e.target.value)}
-                className={`text-[11px] sm:text-xs font-bold bg-transparent border-none ${isClay ? 'text-indigo-950 dark:text-indigo-100 font-extrabold' : 'text-slate-700 dark:text-slate-200'} focus:outline-none cursor-pointer py-0 pl-1 pr-4 min-w-0 w-full truncate text-right appearance-none`}
-              >
-                <option value="all">{isEn ? 'All' : 'Semua'}</option>
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>{w.name}</option>
-                ))}
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-0 shrink-0" />
-            </div>
-          </div>
+    <div className="flex flex-col" id="view-budgeting">
+      {/* Banner Navbar Header Melengkung ke Bawah (Seragam di semua menu) */}
+      <CurvedHeaderBanner settings={settings} />
 
-          {/* Period Selector */}
-          <div className={getFilterButtonClass(settings, 'amber')}>
-            <span className={`text-[9px] sm:text-[10px] font-extrabold ${isClay ? 'text-amber-900/70 dark:text-amber-200/70' : 'text-slate-400 dark:text-slate-500'} uppercase tracking-wider shrink-0`}>
-              {isEn ? 'Period:' : 'Periode:'}
-            </span>
-            <div className="relative flex items-center min-w-0 flex-1 justify-end">
-              <span className={`text-[11px] sm:text-xs font-bold ${isClay ? 'text-amber-950 dark:text-amber-100 font-extrabold' : 'text-slate-700 dark:text-slate-200'} truncate text-right pr-4 block`}>
+      {/* Filter Bar Terpadu & Simetris (Teks Saja, Menimpa Banner Header) */}
+      <div
+        className={`relative z-20 ${filterOverlapClass} w-full bg-white dark:bg-slate-900 ${filterCardRadius} border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden`}
+      >
+        <div className="grid grid-cols-2 divide-x divide-slate-200/80 dark:divide-slate-800 min-h-[52px]">
+          {/* Kiri: Filter Dompet */}
+          <label className={`relative flex items-center justify-between gap-2 ${cardRadius === 'extra' ? 'pl-5 pr-4 sm:pl-6 sm:pr-4' : 'px-4'} py-2 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors min-w-0 select-none`}>
+            <div className="flex flex-col min-w-0 flex-1 leading-tight">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                {isEn ? 'Wallet' : 'Dompet'}
+              </span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                {selectedWalletShortLabel}
+              </span>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <select
+              value={selectedWalletId}
+              onChange={(e) => setSelectedWalletId(e.target.value)}
+              aria-label={isEn ? 'Filter Wallet' : 'Filter Dompet'}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            >
+              <option value="all">{isEn ? 'All Wallets' : 'Semua Dompet'}</option>
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>{w.name}</option>
+              ))}
+            </select>
+          </label>
+
+          {/* Kanan: Filter Periode */}
+          <label className={`relative flex items-center justify-between gap-2 ${cardRadius === 'extra' ? 'pl-4 pr-5 sm:pl-4 sm:pr-6' : 'px-4'} py-2 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors min-w-0 select-none`}>
+            <div className="flex flex-col min-w-0 flex-1 leading-tight">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                {isEn ? 'Period' : 'Periode'}
+              </span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
                 {getIndonesianMonthName(selectedMonth)}
               </span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-0 shrink-0" />
-              <input
-                type="month"
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-              />
             </div>
-          </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              aria-label={isEn ? 'Filter Period' : 'Filter Periode'}
+              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+            />
+          </label>
         </div>
       </div>
 
+      {/* Konten Utama Budgeting */}
+      <div className={`flex flex-col gap-5 ${contentGapClass}`}>
       {/* Unified Summary Card */}
       {(hasGrandTotal || hasSpecific) && (() => {
         const effectiveTab = (hasGrandTotal && !hasSpecific) 
@@ -1051,6 +1067,7 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
         </div>,
         document.body
       )}
+      </div>
     </div>
   );
 };

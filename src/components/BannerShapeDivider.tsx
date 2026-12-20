@@ -11,6 +11,7 @@ interface BannerShapeDividerProps {
   color: string;
   cardRadius?: CardRadius;
   className?: string;
+  positionClassName?: string;
 }
 
 /**
@@ -29,7 +30,8 @@ export const BannerShapeDivider: React.FC<BannerShapeDividerProps> = ({
   style = 'straight',
   color,
   cardRadius,
-  className = ''
+  className = '',
+  positionClassName
 }) => {
   // Hanya aktif jika setelan sudut adalah 'sharp' (Tajam)
   const isSharp = cardRadius === 'sharp';
@@ -51,7 +53,7 @@ export const BannerShapeDivider: React.FC<BannerShapeDividerProps> = ({
   // Mobile: -mt-[36px] -> top: -36px
   // Tablet: -mt-[88px] -> top: -88px
   // Desktop: -mt-[96px] -> top: -96px
-  const positionClasses = 'top-[-36px] sm:top-[-88px] lg:top-[-96px]';
+  const positionClasses = positionClassName || 'top-[-36px] sm:top-[-88px] lg:top-[-96px]';
 
   return (
     <div className={`relative z-20 pointer-events-none -mx-4 sm:-mx-6 h-0 overflow-visible ${className}`}>

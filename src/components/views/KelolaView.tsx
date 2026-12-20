@@ -58,6 +58,7 @@ import {
 import { IconRenderer } from '../IconRenderer';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
+import { SubMenuFloatingSheet } from '../CurvedHeaderBanner';
 import { BRAND_WALLETS, BRAND_LOGOS_MAP, detectBrandFromWalletName } from '../BankLogos';
 import { formatIDR } from '../../lib/formatters';
 import { t } from '../../lib/i18n';
@@ -438,7 +439,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'dompet') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-dompet">
+      <SubMenuFloatingSheet settings={settings} id="subview-dompet">
         {/* Card Simpel Total Saldo Awal & Badge Jumlah Dompet */}
         <div className={`p-4 sm:p-5 ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4`}>
           <div className="flex flex-col gap-1 min-w-0">
@@ -1022,7 +1023,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             })()}
           </div>
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -1031,7 +1032,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'kategori') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-kategori">
+      <SubMenuFloatingSheet settings={settings} id="subview-kategori">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={getCardClasses() + " p-5 h-fit"}>
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
@@ -1160,7 +1161,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </div>
           </div>
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -1169,7 +1170,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'sumber') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-sumber">
+      <SubMenuFloatingSheet settings={settings} id="subview-sumber">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={getCardClasses() + " p-5 h-fit"}>
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
@@ -1298,7 +1299,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </div>
           </div>
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -1310,8 +1311,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
     const subIconRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
 
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-tampilan">
-        <div className="max-w-xl mx-auto w-full flex flex-col gap-4 mt-1 sm:mt-2">
+      <SubMenuFloatingSheet settings={settings} id="subview-tampilan">
+        <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           
           {/* 1. Visual Dual Tile Mode Selector (Terang vs Gelap) */}
           <div className="flex flex-col gap-2">
@@ -1487,7 +1488,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </button>
           </div>
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -1496,8 +1497,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'kustomisasi_ui') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6 max-w-xl mx-auto w-full" id="subview-kustomisasi-ui">
-        <div className={`p-5 rounded-2xl ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 flex flex-col gap-6`}>
+      <SubMenuFloatingSheet settings={settings} id="subview-kustomisasi-ui" contentClassName="flex flex-col gap-4">
+        <div className={`max-w-xl mx-auto w-full p-5 rounded-2xl ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 flex flex-col gap-6`}>
           
           {/* 1. Warna Aksen & Tema Banner Terpadu */}
           <div>
@@ -1976,7 +1977,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
           </div>
 
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -1985,7 +1986,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'cadangan') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-cadangan">
+      <SubMenuFloatingSheet settings={settings} id="subview-cadangan">
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           <div className={getCardClasses() + " p-5 flex flex-col gap-4 border border-slate-200/80 dark:border-slate-800"}>
             <div className="flex items-center justify-between">
@@ -2035,7 +2036,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </div>
           </div>
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -2044,7 +2045,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'ekspor') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-ekspor">
+      <SubMenuFloatingSheet settings={settings} id="subview-ekspor">
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           {/* PDF Report Export with Date Filter */}
           {onExportPDF && (
@@ -2107,7 +2108,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </div>
           )}
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 
@@ -2116,7 +2117,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'bahaya') {
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-6" id="subview-bahaya">
+      <SubMenuFloatingSheet settings={settings} id="subview-bahaya">
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           <div className={getCardClasses() + " p-5 flex flex-col gap-4 border border-slate-200/80 dark:border-slate-800"}>
             <div className="flex items-center gap-2.5 text-red-600 dark:text-red-400 font-bold text-sm">
@@ -2140,7 +2141,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             )}
           </div>
         </div>
-      </div>
+      </SubMenuFloatingSheet>
     );
   }
 

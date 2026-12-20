@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { NotificationItem, UserSettings } from '../../types';
 import { formatNotificationDateTime } from '../../lib/formatters';
+import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass, getBannerCardRadiusClass } from '../CurvedHeaderBanner';
 
 interface NotificationsViewProps {
   notifications: NotificationItem[];
@@ -109,9 +110,39 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
     }
   };
 
+  const searchOverlapClass = getBannerOverlapClass(settings?.cardRadius);
+  const contentGapClass = getBannerContentGapClass(settings?.cardRadius);
+  const searchRadiusClass = getBannerCardRadiusClass(settings?.cardRadius);
+
   return (
-    <div className="flex flex-col gap-3.5" id="view-notifications-full">
-      {/* 1. Ringkasan Kartu (Hanya Teks, Tanpa Icon, Ukuran Ringkas) */}
+    <div className="flex flex-col" id="view-notifications-full">
+      {/* Banner Navbar Header Melengkung ke Bawah (Seragam di semua menu) */}
+      <CurvedHeaderBanner settings={settings} />
+
+      {/* 1. Search Bar di Atas — Menimpa Bagian Bawah Banner Navbar Header */}
+      <div className={`relative z-20 ${searchOverlapClass}`}>
+        <Search className={`w-4 h-4 text-slate-400 absolute ${settings?.cardRadius === 'extra' ? 'left-4' : 'left-3.5'} top-1/2 -translate-y-1/2 pointer-events-none`} />
+        <input
+          type="text"
+          placeholder="Cari notifikasi berdasarkan judul atau pesan..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className={`w-full h-[52px] ${settings?.cardRadius === 'extra' ? 'pl-11 pr-10' : 'pl-10 pr-9'} py-2.5 text-xs font-medium ${searchRadiusClass} border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition shadow-sm`}
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Konten Utama Notifikasi */}
+      <div className={`flex flex-col gap-3.5 ${contentGapClass}`}>
+      {/* 2. Ringkasan 3 Kartu (Di Bawah Search Bar) */}
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
         <div className={`${getCardClasses()} p-2.5 sm:p-3 flex flex-col justify-center`}>
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400">Total Notifikasi</span>
@@ -133,26 +164,6 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
             {warningCount}
           </p>
         </div>
-      </div>
-
-      {/* 2. Filter Search */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          placeholder="Cari notifikasi berdasarkan judul atau pesan..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-9 py-2 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition shadow-xs"
-        />
-        {searchQuery && (
-          <button
-            onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
       </div>
 
       {/* 3. Filter Data (Semua Tipe & Status Sejajar Sempurna, Teks Utuh Tanpa Terpotong dan Tanpa Scroll) */}
@@ -344,6 +355,7 @@ export const NotificationsView: React.FC<NotificationsViewProps> = ({
             );
           })
         )}
+      </div>
       </div>
     </div>
   );

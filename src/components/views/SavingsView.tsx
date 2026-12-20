@@ -21,7 +21,8 @@ import {
 import { Saving, SavingLog, Wallet } from '../../types';
 import { formatIDR } from '../../lib/formatters';
 import { parseAmountInput } from '../FormsModal';
-import { getRadiusClass, getFilterButtonClass, CLAY_PALETTE } from '../../lib/themeStyles';
+import { getRadiusClass, CLAY_PALETTE } from '../../lib/themeStyles';
+import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass, getBannerCardRadiusClass } from '../CurvedHeaderBanner';
 
 interface SavingsViewProps {
   savings: Saving[];
@@ -613,53 +614,69 @@ export const SavingsView: React.FC<SavingsViewProps> = ({
   const btnRadius = getRadiusClass('button', cardRadius);
   const pillRadius = getRadiusClass('pill', cardRadius);
   const iconRadius = getRadiusClass('icon', cardRadius);
+  const filterOverlapClass = getBannerOverlapClass(settings?.cardRadius);
+  const contentGapClass = getBannerContentGapClass(settings?.cardRadius);
+  const filterCardRadius = getBannerCardRadiusClass(settings?.cardRadius);
+  const selectedStatusLabel = savingFilter === 'berjalan' ? 'Berjalan' : savingFilter === 'tercapai' ? 'Tercapai' : 'Semua';
+  const selectedWalletLabel = selectedWalletFilter === 'all' ? 'Semua Dompet' : (wallets.find(w => w.id === selectedWalletFilter)?.name || 'Semua Dompet');
 
   return (
-    <div className="flex flex-col gap-6" id="view-savings">
-      {/* Filter Selectors (Matching Budgeting Concept Exactly) */}
-      <div className="flex items-center justify-end w-full">
-        <div className="grid grid-cols-2 sm:flex sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-          {/* Status Selector Dropdown Card */}
-          <div className={getFilterButtonClass(settings, 'indigo')}>
-            <span className={`text-[9px] sm:text-[10px] font-extrabold ${isClay ? 'text-indigo-900/70 dark:text-indigo-200/70' : 'text-slate-400 dark:text-slate-500'} uppercase tracking-wider shrink-0`}>
-              Status:
-            </span>
-            <div className="relative flex items-center min-w-0 flex-1 justify-end">
-              <select
-                value={savingFilter}
-                onChange={(e) => setSavingFilter(e.target.value as 'semua' | 'berjalan' | 'tercapai')}
-                className={`text-[11px] sm:text-xs font-bold bg-transparent border-none ${isClay ? 'text-indigo-950 dark:text-indigo-100 font-extrabold' : 'text-slate-700 dark:text-slate-200'} focus:outline-none cursor-pointer py-0 pl-1 pr-4 min-w-0 w-full truncate text-right appearance-none`}
-              >
-                <option value="semua">Semua</option>
-                <option value="berjalan">Berjalan</option>
-                <option value="tercapai">Tercapai</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-0 shrink-0" />
-            </div>
-          </div>
+    <div className="flex flex-col" id="view-savings">
+      {/* Banner Navbar Header Melengkung ke Bawah (Seragam di semua menu) */}
+      <CurvedHeaderBanner settings={settings} />
 
-          {/* Wallet Selector Dropdown Card */}
-          <div className={getFilterButtonClass(settings, 'amber')}>
-            <span className={`text-[9px] sm:text-[10px] font-extrabold ${isClay ? 'text-amber-900/70 dark:text-amber-200/70' : 'text-slate-400 dark:text-slate-500'} uppercase tracking-wider shrink-0`}>
-              Dompet:
-            </span>
-            <div className="relative flex items-center min-w-0 flex-1 justify-end">
-              <select
-                value={selectedWalletFilter}
-                onChange={(e) => setSelectedWalletFilter(e.target.value)}
-                className={`text-[11px] sm:text-xs font-bold bg-transparent border-none ${isClay ? 'text-amber-950 dark:text-amber-100 font-extrabold' : 'text-slate-700 dark:text-slate-200'} focus:outline-none cursor-pointer py-0 pl-1 pr-4 min-w-0 w-full truncate text-right appearance-none`}
-              >
-                <option value="all">Semua</option>
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>{w.name}</option>
-                ))}
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 pointer-events-none absolute right-0 shrink-0" />
+      {/* Filter Bar Terpadu & Simetris (Teks Saja, Menimpa Banner Header) */}
+      <div
+        className={`relative z-20 ${filterOverlapClass} w-full bg-white dark:bg-slate-900 ${filterCardRadius} border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden`}
+      >
+        <div className="grid grid-cols-2 divide-x divide-slate-200/80 dark:divide-slate-800 min-h-[52px]">
+          {/* Kiri: Filter Status */}
+          <label className={`relative flex items-center justify-between gap-2 ${cardRadius === 'extra' ? 'pl-5 pr-4 sm:pl-6 sm:pr-4' : 'px-4'} py-2 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors min-w-0 select-none`}>
+            <div className="flex flex-col min-w-0 flex-1 leading-tight">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Status</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                {selectedStatusLabel}
+              </span>
             </div>
-          </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <select
+              value={savingFilter}
+              onChange={(e) => setSavingFilter(e.target.value as 'semua' | 'berjalan' | 'tercapai')}
+              aria-label="Filter Status Tabungan"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            >
+              <option value="semua">Semua</option>
+              <option value="berjalan">Berjalan</option>
+              <option value="tercapai">Tercapai</option>
+            </select>
+          </label>
+
+          {/* Kanan: Filter Dompet */}
+          <label className={`relative flex items-center justify-between gap-2 ${cardRadius === 'extra' ? 'pl-4 pr-5 sm:pl-4 sm:pr-6' : 'px-4'} py-2 cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors min-w-0 select-none`}>
+            <div className="flex flex-col min-w-0 flex-1 leading-tight">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">Dompet</span>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+                {selectedWalletLabel}
+              </span>
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
+            <select
+              value={selectedWalletFilter}
+              onChange={(e) => setSelectedWalletFilter(e.target.value)}
+              aria-label="Filter Dompet Tabungan"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            >
+              <option value="all">Semua Dompet</option>
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>{w.name}</option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 
+      {/* Konten Utama Tabungan */}
+      <div className={`flex flex-col gap-6 ${contentGapClass}`}>
       {/* 1. Visual Charts at the Very Top: Speedometer Chart & Pyramid Tier Chart */}
       {savings.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1473,6 +1490,7 @@ export const SavingsView: React.FC<SavingsViewProps> = ({
         </div>,
         document.body
       )}
+      </div>
     </div>
   );
 };
