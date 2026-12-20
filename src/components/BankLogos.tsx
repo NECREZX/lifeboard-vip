@@ -11,11 +11,12 @@ export const BrandBadge: React.FC<{
   className?: string;
   style?: React.CSSProperties;
 }> = ({ src, alt, className = 'w-6 h-6', style }) => {
+  const hasCustomRadius = /\brounded(-[a-z0-9[\]]+)?\b/.test(className);
   return (
     <img 
       src={src} 
       alt={alt} 
-      className={`rounded-2xl object-cover shadow-2xs select-none pointer-events-none ${className}`}
+      className={`${hasCustomRadius ? '' : 'rounded-2xl '}object-cover select-none pointer-events-none ${className}`}
       style={style}
       loading="lazy" 
     />

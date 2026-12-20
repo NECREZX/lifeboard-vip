@@ -523,156 +523,267 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </button>
                 </div>
               ) : (
-                groupedWallets.map(group => (
-                  <div key={group.key} className={`p-4 sm:p-5 ${settings?.uiStyle === 'clay' ? 'clay-panel' : getCardClasses() + ' border border-slate-200/80 dark:border-slate-800 shadow-none'} space-y-3`}>
-                    {/* Header Kelompok: Bersih, Minimalis */}
-                    <div className="flex items-center justify-between px-0.5">
-                      <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        {group.label}
-                      </span>
-                    </div>
+                groupedWallets.map(group => {
+                  const isSharp = settings?.cardRadius === 'sharp';
+                  const isExtra = settings?.cardRadius === 'extra';
+                  const isClay = settings?.uiStyle === 'clay';
 
-                    {/* Kondisi Tampilan: Khusus kategori Bank dibuat numpuk kebawah (vertikal), sedangkan E-Wallet dan Tunai tetap grid 4 kolom */}
-                    {group.key === 'Bank' ? (
-                      /* Mode Vertikal / Numpuk Kebawah Khusus Bank agar Saldo Masing-masing Terlihat Jelas */
-                      <div className="flex flex-col gap-2 sm:gap-2.5">
-                        {group.items.map((w: any, wIdx: number) => {
-                          const balanceVal = w.currentBalance ?? w.initialBalance;
-                          const cardColor = w.color || '#0284c7';
-                          const isBrandLogo = !!BRAND_LOGOS_MAP[w.icon];
-                          const cardRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
-                          const iconRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
-                          const pillRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-xl' : 'rounded-lg';
-                          const clayWalletPalettes = [
-                            'clay-card-blue',
-                            'clay-card-purple',
-                            'clay-card-emerald',
-                            'clay-card-amber',
-                            'clay-card-teal',
-                            'clay-card-indigo',
-                            'clay-card-rose'
-                          ];
-                          const walletBgClass = settings?.uiStyle === 'clay'
-                            ? clayWalletPalettes[wIdx % clayWalletPalettes.length]
-                            : 'bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-slate-800';
+                  // Distinct, unmistakable radius scale across Sharp / Rounded / Extra
+                  const cardRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-3xl' : 'rounded-xl';
+                  const bankTopRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-t-3xl' : 'rounded-t-xl';
+                  const bankBottomRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-b-3xl' : 'rounded-b-xl';
+                  const logoRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-full' : 'rounded-xl';
+                  const pillRadius = isSharp ? 'rounded-none' : isExtra ? 'rounded-full' : 'rounded-lg';
 
-                          return (
-                            <div 
-                              key={w.id}
-                              onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
-                              className={`group relative overflow-hidden ${cardRadius} ${walletBgClass} p-3 sm:p-3.5 flex items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer select-none active:scale-[0.99]`}
-                              title={`Klik untuk kelola dompet ${w.name}`}
-                            >
-                              {/* Left Indicator Strip (Subtle brand color accent) */}
-                              {settings?.uiStyle !== 'clay' && (
-                                <div 
-                                  className="absolute left-0 inset-y-0 w-1"
-                                  style={{ backgroundColor: cardColor }}
-                                />
-                              )}
+                  const clayWalletPalettes = [
+                    'clay-card-blue',
+                    'clay-card-purple',
+                    'clay-card-emerald',
+                    'clay-card-amber',
+                    'clay-card-teal',
+                    'clay-card-indigo',
+                    'clay-card-rose'
+                  ];
 
-                              {/* Sisi Kiri: Ikon & Nama Dompet */}
-                              <div className="flex items-center gap-3 min-w-0 pl-1">
-                                <div 
-                                  className={`w-10 h-10 sm:w-11 sm:h-11 ${iconRadius} flex items-center justify-center shrink-0 ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs' : 'shadow-3xs border border-slate-100 dark:border-slate-800'} transition-transform group-hover:scale-105 overflow-hidden`}
-                                  style={isBrandLogo ? undefined : { backgroundColor: settings?.uiStyle === 'clay' ? undefined : `${cardColor}18`, color: cardColor }}
-                                >
-                                  <IconRenderer 
-                                    name={w.icon || 'Wallet'} 
-                                    className={isBrandLogo ? `w-10 h-10 sm:w-11 sm:h-11 ${iconRadius} object-cover` : "w-5 h-5"} 
+                  return (
+                    <div key={group.key} className={`p-4 sm:p-5 ${isClay ? 'clay-panel' : getCardClasses() + ' border border-slate-200/80 dark:border-slate-800 shadow-none'} space-y-3`}>
+                      {/* Header Kelompok: Bersih, Minimalis */}
+                      <div className="flex items-center justify-between px-0.5">
+                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          {group.label}
+                        </span>
+                      </div>
+
+                      {group.key === 'Bank' ? (
+                        /* BANK: Kartu Putih Bertumpuk Presisi — bagian bawah kartu atas rata agar tak ada sudut ganda menonjol */
+                        <div className="relative flex flex-col">
+                          {group.items.map((w: any, wIdx: number) => {
+                            const balanceVal = w.currentBalance ?? w.initialBalance;
+                            const cardColor = w.color || '#0284c7';
+                            const isBrandLogo = !!BRAND_LOGOS_MAP[w.icon];
+                            const isLast = wIdx === group.items.length - 1;
+                            const walletBgClass = isClay
+                              ? clayWalletPalettes[wIdx % clayWalletPalettes.length]
+                              : 'bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-slate-800';
+
+                            // Exact corner-matched overlap: every visible card has identical height & zero double-corner gap
+                            const bankOverlapClass =
+                              wIdx === 0
+                                ? ''
+                                : isSharp
+                                  ? '-mt-px'
+                                  : isExtra
+                                    ? '-mt-6'
+                                    : '-mt-3';
+
+                            const bankPaddingClass = isExtra
+                              ? isLast
+                                ? 'pl-4 pr-3.5 py-4'
+                                : 'pl-4 pr-3.5 pt-4 pb-[40px]'
+                              : isSharp
+                                ? 'px-3.5 py-3.5'
+                                : isLast
+                                  ? 'px-3.5 py-3.5'
+                                  : 'px-3.5 pt-3.5 pb-[26px]';
+
+                            const bankCornerClass = isLast
+                              ? `${bankTopRadius} ${bankBottomRadius}`
+                              : `${bankTopRadius} rounded-b-none border-b-0`;
+
+                            return (
+                              <div
+                                key={w.id}
+                                onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
+                                style={{ zIndex: wIdx + 1 }}
+                                className={`group relative overflow-hidden ${bankCornerClass} ${walletBgClass} ${bankOverlapClass} ${
+                                  wIdx > 0
+                                    ? 'shadow-[0_-4px_12px_rgba(15,23,42,0.08)] dark:shadow-[0_-6px_16px_rgba(0,0,0,0.45)]'
+                                    : ''
+                                } ${bankPaddingClass} flex items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer select-none active:scale-[0.99]`}
+                                title={`Klik untuk kelola dompet ${w.name}`}
+                              >
+                                {/* Left Indicator Strip */}
+                                {!isClay && (
+                                  <div
+                                    className="absolute left-0 inset-y-0 w-1"
+                                    style={{ backgroundColor: cardColor }}
                                   />
-                                </div>
-                                <div className="flex flex-col min-w-0">
+                                )}
+
+                                {/* Sisi Kiri: Logo Presisi & Nama Bank */}
+                                <div className="flex items-center gap-3 min-w-0 pl-1">
+                                  <div
+                                    className={`w-10 h-10 ${logoRadius} flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                                      isBrandLogo
+                                        ? 'ring-1 ring-inset ring-black/10 dark:ring-white/12'
+                                        : isClay
+                                          ? 'bg-white/90 dark:bg-black/30 shadow-xs'
+                                          : ''
+                                    }`}
+                                    style={isBrandLogo ? undefined : { backgroundColor: isClay ? undefined : `${cardColor}18`, color: cardColor }}
+                                  >
+                                    <IconRenderer
+                                      name={w.icon || 'Wallet'}
+                                      className={isBrandLogo ? 'w-full h-full block object-cover rounded-none scale-[1.08]' : 'w-5 h-5'}
+                                    />
+                                  </div>
                                   <h4 className="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-snug truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                                     {w.name}
                                   </h4>
-                                  <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                                    Rekening Bank
+                                </div>
+
+                                {/* Sisi Kanan: Nominal Saldo */}
+                                <div
+                                  className={`shrink-0 ${
+                                    isClay
+                                      ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5'
+                                      : 'bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'
+                                  } py-1.5 ${isExtra ? 'px-3.5' : 'px-3'} ${pillRadius}`}
+                                >
+                                  <span className="block font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm tracking-tight whitespace-nowrap tabular-nums">
+                                    {showHideBalance ? '••••••••' : formatIDR(balanceVal)}
                                   </span>
                                 </div>
                               </div>
+                            );
+                          })}
+                        </div>
+                      ) : group.key === 'E-Wallet' ? (
+                        /* E-WALLET: Grid 2 Kolom Sejajar (Lanjut Numpuk Kebawah jika > 2), Icon + Nama di Atas & Nominal di Bawah */
+                        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                          {group.items.map((w: any, wIdx: number) => {
+                            const balanceVal = w.currentBalance ?? w.initialBalance;
+                            const cardColor = w.color || '#0284c7';
+                            const isBrandLogo = !!BRAND_LOGOS_MAP[w.icon];
+                            const walletBgClass = isClay
+                              ? clayWalletPalettes[wIdx % clayWalletPalettes.length]
+                              : 'bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-slate-800';
 
-                              {/* Sisi Kanan: Saldo Dompet Jelas & Tidak Terpotong */}
-                              <div className={`shrink-0 ${settings?.uiStyle === 'clay' ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5' : 'bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'} py-1.5 px-3 sm:px-3.5 ${pillRadius}`}>
-                                <span className="block font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm tracking-tight whitespace-nowrap">
-                                  {showHideBalance ? '••••••••' : formatIDR(balanceVal)}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      /* Grid Card Saldo Dompet 4 Kolom Khusus E-Wallet & Tunai (Tetap Seperti Semula) */
-                      <div className="grid grid-cols-4 gap-2 xs:gap-2.5 sm:gap-3.5">
-                        {group.items.map((w: any, wIdx: number) => {
-                          const balanceVal = w.currentBalance ?? w.initialBalance;
-                          const cardColor = w.color || '#0284c7';
-                          const isBrandLogo = !!BRAND_LOGOS_MAP[w.icon];
-                          const cardRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
-                          const iconRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
-                          const pillRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-xl' : 'rounded-lg';
-                          const clayWalletPalettes = [
-                            'clay-card-blue',
-                            'clay-card-purple',
-                            'clay-card-emerald',
-                            'clay-card-amber',
-                            'clay-card-teal',
-                            'clay-card-indigo',
-                            'clay-card-rose'
-                          ];
-                          const walletBgClass = settings?.uiStyle === 'clay'
-                            ? clayWalletPalettes[wIdx % clayWalletPalettes.length]
-                            : 'bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-slate-800';
-
-                          return (
-                            <div 
-                              key={w.id}
-                              onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
-                              className={`group relative overflow-hidden ${cardRadius} ${walletBgClass} p-2 xs:p-2.5 sm:p-3 flex flex-col items-center justify-between text-center hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer select-none active:scale-[0.98] min-h-[110px] xs:min-h-[118px] sm:min-h-[128px]`}
-                              title={`Klik untuk kelola dompet ${w.name}`}
-                            >
-                              {/* Top Indicator Strip (Subtle brand color accent) */}
-                              {settings?.uiStyle !== 'clay' && (
-                                <div 
-                                  className="absolute top-0 inset-x-0 h-1"
-                                  style={{ backgroundColor: cardColor }}
-                                />
-                              )}
-
-                              {/* 1. Icon Container di Atas */}
-                              <div className="pt-1">
-                                <div 
-                                  className={`w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 ${iconRadius} flex items-center justify-center shrink-0 ${settings?.uiStyle === 'clay' ? 'bg-white/90 dark:bg-black/30 shadow-xs' : 'shadow-3xs border border-slate-100 dark:border-slate-800'} transition-transform group-hover:scale-105 overflow-hidden`}
-                                  style={isBrandLogo ? undefined : { backgroundColor: settings?.uiStyle === 'clay' ? undefined : `${cardColor}18`, color: cardColor }}
-                                >
-                                  <IconRenderer 
-                                    name={w.icon || 'Wallet'} 
-                                    className={isBrandLogo ? `w-9 h-9 xs:w-10 xs:h-10 sm:w-11 sm:h-11 ${iconRadius} object-cover` : "w-4 h-4 xs:w-5 xs:h-5"} 
+                            return (
+                              <div
+                                key={w.id}
+                                onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
+                                className={`group relative overflow-hidden ${cardRadius} ${walletBgClass} ${
+                                  isExtra ? 'px-4 py-3.5' : 'p-3 sm:p-3.5'
+                                } flex flex-col justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer select-none active:scale-[0.98] min-h-[100px] sm:min-h-[108px]`}
+                                title={`Klik untuk kelola dompet ${w.name}`}
+                              >
+                                {/* Garis Aksen Atas */}
+                                {!isClay && (
+                                  <div
+                                    className="absolute top-0 inset-x-0 h-1"
+                                    style={{ backgroundColor: cardColor }}
                                   />
+                                )}
+
+                                {/* Atas: Icon Presisi & Nama E-Wallet */}
+                                <div className="flex items-center gap-2.5 min-w-0 pt-0.5">
+                                  <div
+                                    className={`w-9 h-9 sm:w-10 sm:h-10 ${logoRadius} flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                                      isBrandLogo
+                                        ? 'ring-1 ring-inset ring-black/10 dark:ring-white/12'
+                                        : isClay
+                                          ? 'bg-white/90 dark:bg-black/30 shadow-xs'
+                                          : ''
+                                    }`}
+                                    style={isBrandLogo ? undefined : { backgroundColor: isClay ? undefined : `${cardColor}18`, color: cardColor }}
+                                  >
+                                    <IconRenderer
+                                      name={w.icon || 'Wallet'}
+                                      className={isBrandLogo ? 'w-full h-full block object-cover rounded-none scale-[1.08]' : 'w-4.5 h-4.5 sm:w-5 sm:h-5'}
+                                    />
+                                  </div>
+                                  <h4 className="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-tight truncate flex-1 min-w-0 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                    {w.name}
+                                  </h4>
+                                </div>
+
+                                {/* Bawah: Nominal Saldo */}
+                                <div
+                                  className={`w-full ${
+                                    isClay
+                                      ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5'
+                                      : 'bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'
+                                  } py-1.5 ${isExtra ? 'px-3.5' : 'px-2.5'} ${pillRadius}`}
+                                >
+                                  <span className="block font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm tracking-tight truncate w-full tabular-nums">
+                                    {showHideBalance ? '••••••' : formatIDR(balanceVal)}
+                                  </span>
                                 </div>
                               </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        /* TUNAI (& kategori lain): Memanjang Horizontal dengan List Warna di Pinggir Kiri (Tanpa Subjudul) */
+                        <div className="flex flex-col gap-2 sm:gap-2.5">
+                          {group.items.map((w: any, wIdx: number) => {
+                            const balanceVal = w.currentBalance ?? w.initialBalance;
+                            const cardColor = w.color || '#10b981';
+                            const isBrandLogo = !!BRAND_LOGOS_MAP[w.icon];
+                            const walletBgClass = isClay
+                              ? clayWalletPalettes[wIdx % clayWalletPalettes.length]
+                              : 'bg-white dark:bg-[#18181b] border border-slate-200/90 dark:border-slate-800';
 
-                              {/* 2. Nama Dompet di Tengah */}
-                              <div className="w-full my-auto px-0.5 py-1">
-                                <h4 className="font-bold text-slate-800 dark:text-slate-100 text-[10px] xs:text-[11px] sm:text-xs leading-tight truncate w-full group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                                  {w.name}
-                                </h4>
-                              </div>
+                            return (
+                              <div
+                                key={w.id}
+                                onClick={() => onOpenWalletManage ? onOpenWalletManage() : setActiveTab('kelola')}
+                                className={`group relative overflow-hidden ${cardRadius} ${walletBgClass} ${
+                                  isExtra ? 'pl-4 pr-3.5 py-4' : 'px-3.5 py-3.5'
+                                } flex items-center justify-between gap-3 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all cursor-pointer select-none active:scale-[0.99]`}
+                                title={`Klik untuk kelola dompet ${w.name}`}
+                              >
+                                {/* Left Indicator Strip */}
+                                {!isClay && (
+                                  <div
+                                    className="absolute left-0 inset-y-0 w-1"
+                                    style={{ backgroundColor: cardColor }}
+                                  />
+                                )}
 
-                              {/* 3. Saldo Dompet di Bawah (Pill container yang rapi & khas kartu akun) */}
-                              <div className={`w-full ${settings?.uiStyle === 'clay' ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5' : 'bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'} py-1 px-1 ${pillRadius}`}>
-                                <span className="block font-bold font-mono text-slate-900 dark:text-white text-[9px] xs:text-[10px] sm:text-[11px] tracking-tight truncate w-full">
-                                  {showHideBalance ? '••••••' : formatIDR(balanceVal)}
-                                </span>
+                                {/* Sisi Kiri: Logo Presisi & Nama Dompet */}
+                                <div className="flex items-center gap-3 min-w-0 pl-1">
+                                  <div
+                                    className={`w-10 h-10 ${logoRadius} flex items-center justify-center shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                                      isBrandLogo
+                                        ? 'ring-1 ring-inset ring-black/10 dark:ring-white/12'
+                                        : isClay
+                                          ? 'bg-white/90 dark:bg-black/30 shadow-xs'
+                                          : ''
+                                    }`}
+                                    style={isBrandLogo ? undefined : { backgroundColor: isClay ? undefined : `${cardColor}18`, color: cardColor }}
+                                  >
+                                    <IconRenderer
+                                      name={w.icon || 'Wallet'}
+                                      className={isBrandLogo ? 'w-full h-full block object-cover rounded-none scale-[1.08]' : 'w-5 h-5'}
+                                    />
+                                  </div>
+                                  <h4 className="font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-snug truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                                    {w.name}
+                                  </h4>
+                                </div>
+
+                                {/* Sisi Kanan: Nominal Saldo */}
+                                <div
+                                  className={`shrink-0 ${
+                                    isClay
+                                      ? 'bg-white dark:bg-black/25 border border-slate-200/80 dark:border-white/5'
+                                      : 'bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800'
+                                  } py-1.5 ${isExtra ? 'px-3.5' : 'px-3'} ${pillRadius}`}
+                                >
+                                  <span className="block font-bold font-mono text-slate-900 dark:text-white text-xs sm:text-sm tracking-tight whitespace-nowrap tabular-nums">
+                                    {showHideBalance ? '••••••••' : formatIDR(balanceVal)}
+                                  </span>
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                ))
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
               )}
             </div>
 

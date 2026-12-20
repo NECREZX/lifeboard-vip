@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-const CACHE_NAME = 'fin-act-pwa-v16';
+const CACHE_NAME = 'fin-act-pwa-v17';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -49,9 +49,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Bypass API calls, Vite internals, and development endpoints
+  // Bypass API calls, Vite dev modules, and development endpoints
   if (
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.includes('node_modules') ||
     url.pathname.endsWith('/sw.js') ||
