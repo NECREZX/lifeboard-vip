@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { UserSettings } from '../../types';
-import { getEffectiveThemeColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeSoftBorder, isNearWhiteColor } from '../../lib/theme';
 
 interface SplashViewProps {
   onFinish: () => void;
@@ -11,6 +11,9 @@ export const SplashView = ({ onFinish, settings }: SplashViewProps) => {
   const isDark = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : !!settings?.isDarkMode;
   const rawThemeColor = getEffectiveThemeColor(settings);
   const activeThemeColor = rawThemeColor;
+  const readableAccent = getReadableAccentColor(rawThemeColor, isDark);
+  const spinnerTrack = getThemeSoftBorder(rawThemeColor, isDark, '35');
+  const isTopNearWhite = !isDark && isNearWhiteColor(rawThemeColor);
   const topBgColor = rawThemeColor;
   const bottomBgColor = isDark ? '#121212' : '#ffffff';
 
@@ -50,7 +53,10 @@ export const SplashView = ({ onFinish, settings }: SplashViewProps) => {
       {/* Bagian Atas: rawThemeColor / #1e1e1e */}
       <div 
         className="absolute inset-x-0 top-0 h-[50%] transition-colors duration-200" 
-        style={{ backgroundColor: topBgColor }}
+        style={{
+          backgroundColor: topBgColor,
+          borderBottom: isTopNearWhite ? '1px solid rgba(15, 23, 42, 0.1)' : undefined,
+        }}
       />
 
       {/* Bagian Bawah: Putih #FFFFFF / Dark #121212 */}
@@ -102,7 +108,7 @@ export const SplashView = ({ onFinish, settings }: SplashViewProps) => {
             {/* Teks Lifeboard */}
             <h1 
               className="text-3xl sm:text-4xl font-black tracking-wider z-10 drop-shadow-xs px-3 select-none transition-colors duration-200"
-              style={{ color: settings?.isDarkMode ? '#ffffff' : activeThemeColor }}
+              style={{ color: isDark ? '#ffffff' : readableAccent }}
             >
               Lifeboard
             </h1>
@@ -112,7 +118,7 @@ export const SplashView = ({ onFinish, settings }: SplashViewProps) => {
               <svg 
                 viewBox="0 0 280 28" 
                 className="w-full h-auto transition-colors duration-200" 
-                style={{ color: activeThemeColor }}
+                style={{ color: readableAccent }}
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -172,8 +178,8 @@ export const SplashView = ({ onFinish, settings }: SplashViewProps) => {
           <div 
             className="w-7 h-7 border-3 rounded-full animate-spin transition-colors duration-200" 
             style={{ 
-              borderColor: `${activeThemeColor}35`, 
-              borderTopColor: activeThemeColor 
+              borderColor: spinnerTrack, 
+              borderTopColor: readableAccent 
             }}
           />
         </div>

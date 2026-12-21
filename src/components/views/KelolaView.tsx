@@ -62,7 +62,7 @@ import { SubMenuFloatingSheet } from '../CurvedHeaderBanner';
 import { BRAND_WALLETS, BRAND_LOGOS_MAP, detectBrandFromWalletName } from '../BankLogos';
 import { formatIDR } from '../../lib/formatters';
 import { t } from '../../lib/i18n';
-import { getEffectiveThemeColor, getThemeContrastColor, THEME_PRESETS, normalizeHexColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSoftBg, getThemeSoftBorder, getThemeSurfaceBorder, isLightThemeColor, THEME_PRESETS, normalizeHexColor } from '../../lib/theme';
 import { getRadiusClass } from '../../lib/themeStyles';
 
 // Ikon Dompet Klasik
@@ -279,6 +279,11 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   const rawThemeColor = getEffectiveThemeColor(settings);
   const activeThemeColor = rawThemeColor;
   const contrastColor = getThemeContrastColor(rawThemeColor);
+  const isLightBanner = isLightThemeColor(rawThemeColor);
+  const readableAccent = getReadableAccentColor(rawThemeColor, isDark);
+  const softAccentBg = getThemeSoftBg(rawThemeColor, isDark, '18');
+  const softAccentBorder = getThemeSoftBorder(rawThemeColor, isDark, '40');
+  const surfaceBorder = getThemeSurfaceBorder(rawThemeColor, isDark);
 
   const enclosingCardRadiusClass = useMemo(() => {
     if (settings?.cardRadius === 'sharp') return 'rounded-none';
@@ -766,8 +771,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               <div className="flex gap-2 pt-2">
                 <button 
                   type="submit" 
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
-                  style={settings?.themeColor === 'custom' && settings?.customAccentColor ? { backgroundColor: settings.customAccentColor } : undefined}
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold shadow-md cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
+                  style={settings?.themeColor === 'custom' && settings?.customAccentColor ? { backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder } : undefined}
                 >
                   {walletEditId ? 'Simpan Perubahan' : 'Tambahkan Dompet'}
                 </button>
@@ -1119,8 +1124,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               <div className="flex gap-2 pt-2">
                 <button 
                   type="submit" 
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
-                  style={settings?.themeColor === 'custom' && settings?.customAccentColor ? { backgroundColor: settings.customAccentColor } : undefined}
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold shadow-md cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
+                  style={settings?.themeColor === 'custom' && settings?.customAccentColor ? { backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder } : undefined}
                 >
                   {categoryEditId ? 'Simpan Perubahan' : 'Tambahkan Kategori'}
                 </button>
@@ -1257,8 +1262,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               <div className="flex gap-2 pt-2">
                 <button 
                   type="submit" 
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white shadow-md cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
-                  style={settings?.themeColor === 'custom' && settings?.customAccentColor ? { backgroundColor: settings.customAccentColor } : undefined}
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold shadow-md cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700 text-white'}`}
+                  style={settings?.themeColor === 'custom' && settings?.customAccentColor ? { backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder } : undefined}
                 >
                   {sourceEditId ? 'Simpan Perubahan' : 'Tambahkan Sumber'}
                 </button>
@@ -1509,9 +1514,9 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               <span 
                 className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-md border"
                 style={{ 
-                  backgroundColor: `${activeThemeColor}18`,
-                  color: activeThemeColor,
-                  borderColor: `${activeThemeColor}40`
+                  backgroundColor: softAccentBg,
+                  color: readableAccent,
+                  borderColor: softAccentBorder
                 }}
               >
                 {activeThemeColor.toUpperCase()}
@@ -1567,7 +1572,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             <div className="p-3 bg-white dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div 
-                  className="relative w-9 h-9 rounded-xl overflow-hidden border-2 border-white dark:border-slate-700 shadow-xs shrink-0 cursor-pointer group"
+                  className="relative w-9 h-9 rounded-xl overflow-hidden border-2 border-slate-200 dark:border-slate-700 shadow-xs shrink-0 cursor-pointer group"
                   style={{ backgroundColor: activeThemeColor }}
                   title="Klik untuk memilih warna bebas via Color Picker"
                 >
@@ -1660,12 +1665,12 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                   >
                     {/* Visual pattern preview container */}
                     <div 
-                      className="w-full h-11 rounded-lg overflow-hidden relative shadow-2xs flex items-center justify-center text-white shrink-0 border border-black/10"
-                      style={{ backgroundColor: activeThemeColor }}
+                      className="w-full h-11 rounded-lg overflow-hidden relative shadow-2xs flex items-center justify-center shrink-0 border border-black/10"
+                      style={{ backgroundColor: activeThemeColor, color: contrastColor }}
                     >
-                      <BannerMotifOverlay motif={m.id as BannerMotif} idPrefix={`preview-motif-${m.id}`} />
+                      <BannerMotifOverlay motif={m.id as BannerMotif} idPrefix={`preview-motif-${m.id}`} isLight={isLightBanner} />
                       {m.id === 'polos' && (
-                        <span className="text-[10px] font-black text-white/80 uppercase tracking-wider relative z-10">
+                        <span className={`text-[10px] font-black uppercase tracking-wider relative z-10 ${isLightBanner ? 'text-slate-700' : 'text-white/80'}`}>
                           Polos
                         </span>
                       )}
@@ -1758,7 +1763,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                       style={{ backgroundColor: activeThemeColor }}
                     >
                       <div className="absolute inset-0">
-                        <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix={`preview-style-${s.id}`} />
+                        <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix={`preview-style-${s.id}`} isLight={isLightBanner} />
                       </div>
                       
                       {/* Full preview silhouette SVG */}
@@ -2217,17 +2222,21 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.9) 100%)'
           }}
         >
-          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="kelola-banner" />
+          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="kelola-banner" isLight={isLightBanner} />
 
           {/* Subtle luminous atmospheric glow in the lower corners matching activeThemeColor (tanpa blur filter berat) */}
-          <div 
-            className="absolute right-0 bottom-0 w-72 h-40 rounded-full pointer-events-none" 
-            style={{ background: `radial-gradient(circle, ${isDark ? `${rawThemeColor}24` : `${activeThemeColor}40`} 0%, transparent 70%)` }}
-          />
-          <div 
-            className="absolute left-10 bottom-0 w-64 h-32 rounded-full pointer-events-none" 
-            style={{ background: `radial-gradient(circle, ${isDark ? `${rawThemeColor}18` : `${activeThemeColor}30`} 0%, transparent 70%)` }}
-          />
+          {!isLightBanner && (
+            <>
+              <div 
+                className="absolute right-0 bottom-0 w-72 h-40 rounded-full pointer-events-none" 
+                style={{ background: `radial-gradient(circle, ${isDark ? `${rawThemeColor}24` : `${activeThemeColor}40`} 0%, transparent 70%)` }}
+              />
+              <div 
+                className="absolute left-10 bottom-0 w-64 h-32 rounded-full pointer-events-none" 
+                style={{ background: `radial-gradient(circle, ${isDark ? `${rawThemeColor}18` : `${activeThemeColor}30`} 0%, transparent 70%)` }}
+              />
+            </>
+          )}
         </div>
 
         {/* Profil Icon & Card Nama Diletakkan di Banner (Bukan di Dalam Card Pembungkus) */}
@@ -2256,8 +2265,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
               </div>
               {/* Icon Pensil di Foto Profil */}
               <div 
-                className={`absolute bottom-0 right-0 w-5.5 h-5.5 sm:w-6 sm:h-6 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} text-white border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-xs`}
-                style={{ backgroundColor: activeThemeColor }}
+                className={`absolute bottom-0 right-0 w-5.5 h-5.5 sm:w-6 sm:h-6 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-xs`}
+                style={{ backgroundColor: activeThemeColor, color: contrastColor, boxShadow: surfaceBorder ? '0 1px 4px rgba(15,23,42,0.18)' : undefined }}
               >
                 <Edit3 className="w-3 h-3 stroke-[2.5]" />
               </div>
@@ -2265,10 +2274,14 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
 
             {/* Nama & Email (Rata Tengah) */}
             <div className="flex flex-col min-w-0 items-center text-center px-4">
-              <h3 className="font-black text-sm sm:text-base text-white tracking-tight truncate max-w-xs sm:max-w-md drop-shadow-2xs">
+              <h3 className={`font-black text-sm sm:text-base tracking-tight truncate max-w-xs sm:max-w-md ${
+                isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-2xs'
+              }`}>
                 {profile?.name || t('user_default_name', currentLang)}
               </h3>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-white/85 truncate mt-0.5 max-w-xs sm:max-w-md">
+              <span className={`text-[10px] sm:text-[11px] font-semibold truncate mt-0.5 max-w-xs sm:max-w-md ${
+                isLightBanner ? 'text-slate-700' : 'text-white/85'
+              }`}>
                 {profile?.email || 'rifqithoohaa12@gmail.com'}
               </span>
             </div>

@@ -44,7 +44,7 @@ import {
   MonthlyInsightData,
   generateGeminiExecutiveReview
 } from '../../lib/monthlyInsightGenerator';
-import { getEffectiveThemeColor, getThemeContrastColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSoftBg, getThemeSoftBorder, getThemeSurfaceBorder, isLightThemeColor } from '../../lib/theme';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
 
@@ -105,6 +105,13 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
   const rawThemeColor = getEffectiveThemeColor(settings);
   const activeThemeColor = rawThemeColor;
   const contrastColor = getThemeContrastColor(rawThemeColor);
+  const isLightBanner = isLightThemeColor(rawThemeColor);
+  const readableAccent = getReadableAccentColor(rawThemeColor, isDark);
+  const softAccentBg = getThemeSoftBg(rawThemeColor, isDark, '20');
+  const softAccentBgSubtle = getThemeSoftBg(rawThemeColor, isDark, '15');
+  const softAccentBorder = getThemeSoftBorder(rawThemeColor, isDark, '30');
+  const softAccentBorderStrong = getThemeSoftBorder(rawThemeColor, isDark, '50');
+  const surfaceBorder = getThemeSurfaceBorder(rawThemeColor, isDark);
 
 
 
@@ -365,30 +372,34 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
             WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.9) 100%)'
           }}
         >
-          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="lifeboard-banner" />
+          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="lifeboard-banner" isLight={isLightBanner} />
 
           {/* Subtle luminous atmospheric glow matching activeThemeColor */}
-          <div 
-            className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none" 
-            style={{ backgroundColor: isDark ? `${rawThemeColor}20` : `${activeThemeColor}40` }}
-          />
-          <div 
-            className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none" 
-            style={{ backgroundColor: isDark ? `${rawThemeColor}15` : `${activeThemeColor}30` }}
-          />
+          {!isLightBanner && (
+            <>
+              <div 
+                className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none" 
+                style={{ backgroundColor: isDark ? `${rawThemeColor}20` : `${activeThemeColor}40` }}
+              />
+              <div 
+                className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none" 
+                style={{ backgroundColor: isDark ? `${rawThemeColor}15` : `${activeThemeColor}30` }}
+              />
+            </>
+          )}
         </div>
 
         {/* 2. ICON LIFEBOARD AI DI BANNER (Tanpa Paragraf, Rapi & Proporsional) */}
         <div className="relative z-10 flex flex-col items-center justify-center text-center select-none pt-10 sm:pt-4 pb-3 sm:pb-4">
           <div 
             className={`w-12 h-12 sm:w-14 sm:h-14 ${cardRadiusClass} bg-white dark:bg-[#121212] border-2 shadow-lg shadow-black/15 flex items-center justify-center transition-transform duration-200 hover:scale-105`}
-            style={{ borderColor: `${activeThemeColor}50`, color: activeThemeColor }}
+            style={{ borderColor: softAccentBorderStrong, color: readableAccent }}
           >
             <div 
               className={`w-8.5 h-8.5 sm:w-10 sm:h-10 ${smallRadiusClass} flex items-center justify-center`}
-              style={{ backgroundColor: `${activeThemeColor}20` }}
+              style={{ backgroundColor: softAccentBg }}
             >
-              <Bot className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5" style={{ color: activeThemeColor }} />
+              <Bot className="w-5.5 h-5.5 sm:w-6.5 sm:h-6.5" style={{ color: readableAccent }} />
             </div>
           </div>
 
@@ -418,13 +429,13 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                   <div>
                     <div 
                       className={`w-6 h-6 ${smallRadiusClass} ${settings?.uiStyle === 'clay' ? 'bg-white/80 dark:bg-black/30 text-purple-700 dark:text-purple-300 shadow-xs' : ''} flex items-center justify-center mb-1.5`}
-                      style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: `${activeThemeColor}20`, color: activeThemeColor }}
+                      style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: softAccentBg, color: readableAccent }}
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                     </div>
                     <span 
                       className={`text-[9px] font-extrabold uppercase tracking-wider block mb-0.5 ${settings?.uiStyle === 'clay' ? 'text-purple-900 dark:text-purple-200' : ''}`}
-                      style={settings?.uiStyle === 'clay' ? undefined : { color: activeThemeColor }}
+                      style={settings?.uiStyle === 'clay' ? undefined : { color: readableAccent }}
                     >
                       Cakupan
                     </span>
@@ -516,12 +527,12 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                       type="button"
                       onClick={() => loadInsightForMonth(currentMonthStr)}
                       disabled={isLoading}
-                      className={`w-full py-3.5 px-5 ${smallRadiusClass} text-white font-bold text-xs sm:text-sm tracking-wide shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer select-none`}
-                      style={{ backgroundColor: activeThemeColor, color: contrastColor }}
+                      className={`w-full py-3.5 px-5 ${smallRadiusClass} font-bold text-xs sm:text-sm tracking-wide shadow-md active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer select-none`}
+                      style={{ backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder }}
                     >
                       {isLoading ? (
                         <>
-                          <RefreshCw className="w-4 h-4 animate-spin text-white" />
+                          <RefreshCw className="w-4 h-4 animate-spin" style={{ color: contrastColor }} />
                           <span>Menganalisis Sistem Finansial...</span>
                         </>
                       ) : (
@@ -555,7 +566,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
 
                       <span 
                         className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0"
-                        style={{ backgroundColor: `${activeThemeColor}15`, borderColor: `${activeThemeColor}30`, color: activeThemeColor }}
+                        style={{ backgroundColor: softAccentBgSubtle, borderColor: softAccentBorder, color: readableAccent }}
                       >
                         {wibInfo.daysRemainingInMonth} hari lagi
                       </span>
@@ -583,7 +594,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 <div 
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono font-black text-xs sm:text-sm shadow-xs shrink-0 border"
-                  style={{ backgroundColor: `${activeThemeColor}15`, borderColor: `${activeThemeColor}30`, color: activeThemeColor }}
+                  style={{ backgroundColor: softAccentBgSubtle, borderColor: softAccentBorder, color: readableAccent }}
                 >
                   <Award className="w-4 h-4" />
                   <span>Skor {insightData.financialHealthGrade}</span>
@@ -594,7 +605,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
             {/* BAR PEMBERITAHUAN REGENERASI GEMINI AI & SISA KUOTA (MAKSIMAL 3X) */}
             <div className="flex items-center justify-between px-2 py-1 text-xs">
               <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                <Sparkles className="w-3.5 h-3.5" style={{ color: activeThemeColor }} />
+                <Sparkles className="w-3.5 h-3.5" style={{ color: readableAccent }} />
                 <span className="font-semibold">Didukung Google Gemini AI</span>
               </div>
 
@@ -609,7 +620,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                       : 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 border border-slate-200/50 dark:border-slate-800 cursor-not-allowed'
                   }`}
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} style={isGeneratingAI ? { color: activeThemeColor } : undefined} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} style={isGeneratingAI ? { color: readableAccent } : undefined} />
                   <span>
                     {isGeneratingAI
                       ? 'Menganalisis...'
@@ -624,11 +635,11 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
               {/* Kolom Kiri: Hasil Evaluasi */}
               <div 
                 className={`${settings?.uiStyle === 'clay' ? 'clay-card-purple' : `${getCardClasses()} bg-gradient-to-br from-rose-50/50 to-white dark:from-rose-950/20 dark:to-slate-900 border` } p-5 sm:p-6 flex flex-col justify-between relative`}
-                style={settings?.uiStyle === 'clay' ? undefined : { borderColor: `${activeThemeColor}30` }}
+                style={settings?.uiStyle === 'clay' ? undefined : { borderColor: softAccentBorder }}
               >
                 {isGeneratingAI && (
                   <div className="absolute inset-0 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xs rounded-3xl flex items-center justify-center z-10">
-                    <div className="flex items-center gap-2 text-xs font-bold" style={{ color: activeThemeColor }}>
+                    <div className="flex items-center gap-2 text-xs font-bold" style={{ color: readableAccent }}>
                       <RefreshCw className="w-4 h-4 animate-spin" />
                       <span>Gemini AI sedang menyusun evaluasi...</span>
                     </div>
@@ -639,7 +650,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                     <div className="flex items-center gap-2">
                       <div 
                         className={`w-6 h-6 rounded-lg flex items-center justify-center ${settings?.uiStyle === 'clay' ? 'bg-white/80 dark:bg-black/30 text-purple-700 dark:text-purple-300 shadow-xs' : ''}`}
-                        style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: `${activeThemeColor}20`, color: activeThemeColor }}
+                        style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: softAccentBg, color: readableAccent }}
                       >
                         <Award className="w-3.5 h-3.5" />
                       </div>
@@ -649,7 +660,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                     </div>
                     <span 
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${settings?.uiStyle === 'clay' ? 'bg-white/70 dark:bg-black/30 text-purple-900 dark:text-purple-200' : ''}`}
-                      style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: `${activeThemeColor}15`, color: activeThemeColor }}
+                      style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: softAccentBgSubtle, color: readableAccent }}
                     >
                       <Sparkles className="w-2.5 h-2.5" /> Gemini AI
                     </span>
@@ -663,12 +674,12 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
               {/* Kolom Kanan: Rekomendasi Bulan Berikutnya */}
               <div 
                 className={`${settings?.uiStyle === 'clay' ? 'clay-card-teal' : `${getCardClasses()} bg-gradient-to-br from-rose-50/50 to-white dark:from-rose-950/20 dark:to-slate-900 border` } p-5 sm:p-6 flex flex-col justify-between relative`}
-                style={settings?.uiStyle === 'clay' ? undefined : { borderColor: `${activeThemeColor}30` }}
+                style={settings?.uiStyle === 'clay' ? undefined : { borderColor: softAccentBorder }}
               >
                 {isGeneratingAI && (
                   <div className="absolute inset-0 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xs rounded-3xl flex items-center justify-center z-10">
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                      <RefreshCw className="w-4 h-4 animate-spin" style={{ color: activeThemeColor }} />
+                      <RefreshCw className="w-4 h-4 animate-spin" style={{ color: readableAccent }} />
                       <span>Menyusun rekomendasi taktis...</span>
                     </div>
                   </div>
@@ -678,7 +689,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                     <div className="flex items-center gap-2">
                       <div 
                         className={`w-6 h-6 rounded-lg flex items-center justify-center ${settings?.uiStyle === 'clay' ? 'bg-white/80 dark:bg-black/30 text-teal-700 dark:text-teal-300 shadow-xs' : ''}`}
-                        style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: `${activeThemeColor}20`, color: activeThemeColor }}
+                        style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: softAccentBg, color: readableAccent }}
                       >
                         <Target className="w-3.5 h-3.5" />
                       </div>
@@ -688,7 +699,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                     </div>
                     <span 
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${settings?.uiStyle === 'clay' ? 'bg-white/70 dark:bg-black/30 text-teal-900 dark:text-teal-200' : ''}`}
-                      style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: `${activeThemeColor}15`, color: activeThemeColor }}
+                      style={settings?.uiStyle === 'clay' ? undefined : { backgroundColor: softAccentBgSubtle, color: readableAccent }}
                     >
                       Taktis
                     </span>
@@ -960,7 +971,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                       }`}
                       style={
                         isSelected 
-                          ? { backgroundColor: `${activeThemeColor}15`, borderColor: activeThemeColor }
+                          ? { backgroundColor: softAccentBgSubtle, borderColor: readableAccent }
                           : undefined
                       }
                     >
@@ -969,8 +980,8 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                           style={
                             isSelected 
-                              ? { backgroundColor: activeThemeColor, color: contrastColor }
-                              : { backgroundColor: `${activeThemeColor}20`, color: activeThemeColor }
+                              ? { backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder }
+                              : { backgroundColor: softAccentBg, color: readableAccent }
                           }
                         >
                           <Calendar className="w-5 h-5" />
@@ -989,7 +1000,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                         {isSelected ? (
                           <div 
                             className="w-6 h-6 rounded-full flex items-center justify-center"
-                            style={{ backgroundColor: activeThemeColor, color: contrastColor }}
+                            style={{ backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder }}
                           >
                             <Check className="w-3.5 h-3.5" />
                           </div>

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { UserSettings } from '../../types';
-import { getEffectiveThemeColor, getThemeContrastColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSurfaceBorder, isLightThemeColor } from '../../lib/theme';
 import { BannerMotifOverlay } from '../BannerMotif';
 
 interface AuthViewProps {
@@ -28,6 +28,9 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
   const rawThemeColor = getEffectiveThemeColor(settings);
   const activeThemeColor = rawThemeColor;
   const contrastColor = getThemeContrastColor(rawThemeColor);
+  const isLightBanner = isLightThemeColor(rawThemeColor);
+  const readableAccent = getReadableAccentColor(rawThemeColor, isDark);
+  const submitBorder = getThemeSurfaceBorder(rawThemeColor, !!settings?.isDarkMode);
 
   useEffect(() => {
     // Status bar HP (bagian atas) mengikuti tema banner kustomisasi
@@ -69,7 +72,7 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
       Swal.fire({
         title: 'Input Tidak Lengkap',
         text: 'Harap isi Username dan Password terlebih dahulu.',
-        confirmButtonColor: activeThemeColor
+        confirmButtonColor: readableAccent
       });
       return;
     }
@@ -85,7 +88,7 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
     Swal.fire({
       title: title,
       text: desc,
-      confirmButtonColor: activeThemeColor,
+      confirmButtonColor: readableAccent,
       confirmButtonText: 'Tutup'
     });
   };
@@ -142,14 +145,18 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
               WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 22%, rgba(0, 0, 0, 0.4) 45%, rgba(0, 0, 0, 0.9) 100%)'
             }}
           >
-            <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="auth-banner" />
+            <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="auth-banner" isLight={isLightBanner} />
           </div>
 
           {/* Form Content: Logo, Title, Username, Password */}
           <div className="relative z-10 max-w-sm mx-auto w-full flex flex-col items-center">
             {/* Logo & Header */}
             <div className="flex flex-col items-center text-center mb-6 sm:mb-8">
-              <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-3xl p-1 bg-white/20 backdrop-blur-xl border border-white/35 shadow-[0_8px_32px_rgba(0,0,0,0.12)] flex items-center justify-center mb-3.5">
+              <div className={`w-18 h-18 sm:w-20 sm:h-20 rounded-3xl p-1 backdrop-blur-xl border shadow-[0_8px_32px_rgba(0,0,0,0.12)] flex items-center justify-center mb-3.5 ${
+                isLightBanner
+                  ? 'bg-slate-900/5 border-slate-900/15'
+                  : 'bg-white/20 border-white/35'
+              }`}>
                 <img 
                   src="/icon.svg" 
                   className="w-full h-full object-cover scale-[1.15]" 
@@ -158,7 +165,9 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
                 />
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight drop-shadow-sm">
+              <h1 className={`text-3xl sm:text-4xl font-black tracking-tight ${
+                isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-sm'
+              }`}>
                 Lifeboard
               </h1>
             </div>
@@ -166,8 +175,10 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
             {/* Inputs */}
             <div className="w-full space-y-3.5 sm:space-y-4">
               <div>
-                <label className="text-[11px] font-extrabold uppercase tracking-wider text-white/90 mb-1.5 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-white/80" />
+                <label className={`text-[11px] font-extrabold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 ${
+                  isLightBanner ? 'text-slate-800' : 'text-white/90'
+                }`}>
+                  <User className={`w-3.5 h-3.5 ${isLightBanner ? 'text-slate-700' : 'text-white/80'}`} />
                   <span>Username</span>
                 </label>
                 <div className="relative">
@@ -177,14 +188,20 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Masukkan Username Anda"
                     autoComplete="username"
-                    className="w-full px-4 py-3.5 rounded-2xl bg-white/15 hover:bg-white/20 focus:bg-white/25 border border-white/30 focus:border-white text-white placeholder:text-white/60 text-sm font-medium tracking-wide backdrop-blur-xl shadow-inner outline-none focus:ring-2 focus:ring-white/40"
+                    className={`w-full px-4 py-3.5 rounded-2xl border text-sm font-medium tracking-wide backdrop-blur-xl outline-none focus:ring-2 ${
+                      isLightBanner
+                        ? 'bg-slate-900/5 hover:bg-slate-900/8 focus:bg-white border-slate-900/20 focus:border-slate-700 text-slate-900 placeholder:text-slate-500 focus:ring-slate-900/15'
+                        : 'bg-white/15 hover:bg-white/20 focus:bg-white/25 border-white/30 focus:border-white text-white placeholder:text-white/60 shadow-inner focus:ring-white/40'
+                    }`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-extrabold uppercase tracking-wider text-white/90 mb-1.5 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-white/80" />
+                <label className={`text-[11px] font-extrabold uppercase tracking-wider mb-1.5 flex items-center gap-1.5 ${
+                  isLightBanner ? 'text-slate-800' : 'text-white/90'
+                }`}>
+                  <Lock className={`w-3.5 h-3.5 ${isLightBanner ? 'text-slate-700' : 'text-white/80'}`} />
                   <span>Password</span>
                 </label>
                 <div className="relative">
@@ -194,12 +211,20 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan Password Anda"
                     autoComplete="current-password"
-                    className="w-full pl-4 pr-12 py-3.5 rounded-2xl bg-white/15 hover:bg-white/20 focus:bg-white/25 border border-white/30 focus:border-white text-white placeholder:text-white/60 text-sm font-medium tracking-wide backdrop-blur-xl shadow-inner outline-none focus:ring-2 focus:ring-white/40"
+                    className={`w-full pl-4 pr-12 py-3.5 rounded-2xl border text-sm font-medium tracking-wide backdrop-blur-xl outline-none focus:ring-2 ${
+                      isLightBanner
+                        ? 'bg-slate-900/5 hover:bg-slate-900/8 focus:bg-white border-slate-900/20 focus:border-slate-700 text-slate-900 placeholder:text-slate-500 focus:ring-slate-900/15'
+                        : 'bg-white/15 hover:bg-white/20 focus:bg-white/25 border-white/30 focus:border-white text-white placeholder:text-white/60 shadow-inner focus:ring-white/40'
+                    }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(prev => !prev)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 text-white/70 hover:text-white transition-colors cursor-pointer"
+                    className={`absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 transition-colors cursor-pointer ${
+                      isLightBanner
+                        ? 'text-slate-600 hover:text-slate-900'
+                        : 'text-white/70 hover:text-white'
+                    }`}
                     title={showPassword ? "Sembunyikan Password" : "Tampilkan Password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -257,9 +282,12 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
               style={{
                 backgroundColor: settings?.isDarkMode && (rawThemeColor === '#0F172A' || rawThemeColor === '#020617') ? '#ffffff' : rawThemeColor,
                 color: settings?.isDarkMode && (rawThemeColor === '#0F172A' || rawThemeColor === '#020617') ? '#0f172a' : contrastColor,
-                boxShadow: `0 8px 24px ${settings?.isDarkMode && (rawThemeColor === '#0F172A' || rawThemeColor === '#020617') ? 'rgba(255,255,255,0.25)' : `${rawThemeColor}50`}`
+                border: submitBorder,
+                boxShadow: submitBorder
+                  ? '0 4px 14px rgba(15, 23, 42, 0.08)'
+                  : `0 8px 24px ${settings?.isDarkMode && (rawThemeColor === '#0F172A' || rawThemeColor === '#020617') ? 'rgba(255,255,255,0.25)' : `${rawThemeColor}50`}`
               }}
-              className="w-full py-4 rounded-2xl font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all hover:brightness-105 active:scale-[0.99]"
+              className="w-full py-4 rounded-2xl font-extrabold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all hover:brightness-95 active:scale-[0.99]"
             >
               <LogIn className="w-4 h-4 stroke-[2.5]" />
               <span>Masuk</span>

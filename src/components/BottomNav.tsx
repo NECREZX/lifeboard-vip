@@ -3,7 +3,7 @@ import { Plus, PieChart, SlidersHorizontal, Calendar, Menu, X, FileChartColumnIn
 import { DashboardNavIcon, TransaksiIcon, TabunganIcon } from './CustomIcons';
 import { UIStyle, Language, CardRadius } from '../types';
 import { t } from '../lib/i18n';
-import { getThemeContrastColor } from '../lib/theme';
+import { getReadableAccentColor, getThemeContrastColor, getThemeSurfaceBorder } from '../lib/theme';
 
 interface BottomNavProps {
   activeTab: string;
@@ -79,11 +79,12 @@ export default function BottomNav({
     !!isDarkMode &&
     (resolvedAccent.toLowerCase() === '#0f172a' || resolvedAccent.toLowerCase() === '#020617');
 
-  // Warna aksen untuk teks & ikon di atas permukaan putih/gelap
-  const surfaceAccent = isObsidianDark ? '#ffffff' : resolvedAccent;
+  // Warna aksen yang selalu terbaca jelas di atas permukaan putih/gelap (termasuk putih & abu-abu)
+  const surfaceAccent = getReadableAccentColor(resolvedAccent, !!isDarkMode);
   // Warna tombol bulat kanan & ikon di dalamnya
   const circleBg = isObsidianDark ? '#ffffff' : resolvedAccent;
   const circleFg = isObsidianDark ? '#0f172a' : getThemeContrastColor(resolvedAccent);
+  const circleBorder = isObsidianDark ? undefined : getThemeSurfaceBorder(resolvedAccent, !!isDarkMode);
 
   // Tutup menu saat Escape atau klik/sentuh di luar navigasi tanpa mengunci scroll halaman
   useEffect(() => {
@@ -296,8 +297,11 @@ export default function BottomNav({
             style={{
               backgroundColor: circleBg,
               color: circleFg,
+              border: circleBorder,
               boxShadow: isObsidianDark
                 ? '0 4px 14px rgba(255, 255, 255, 0.16)'
+                : circleBorder
+                ? '0 2px 10px rgba(15, 23, 42, 0.1)'
                 : `0 2px 10px ${resolvedAccent}30`,
             }}
           >

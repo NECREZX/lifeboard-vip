@@ -93,7 +93,7 @@ import { TrendChart, CategoryPieChart, SourcePieChart } from './components/Inter
 
 import { formatIDR, formatNotificationDateTime } from './lib/formatters';
 import { t } from './lib/i18n';
-import { getEffectiveThemeColor, getThemeContrastColor, THEME_PRESETS, normalizeHexColor } from './lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSoftBg, getThemeSoftBorder, getThemeSurfaceBorder, THEME_PRESETS, normalizeHexColor } from './lib/theme';
 import { getRadiusClass } from './lib/themeStyles';
 
 import { DashboardView } from './components/views/DashboardView';
@@ -2321,7 +2321,10 @@ export default function App() {
     let textClass = 'text-white';
     
     if (settings.themeColor === 'custom') {
-      return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} text-white border border-r-0 border-white/20 shadow-[-5px_8px_30px_rgba(0,0,0,0.3)] hover:-translate-x-1 active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer`;
+      const customHex = getEffectiveThemeColor(settings);
+      const customIsLight = getThemeContrastColor(customHex) === '#0f172a';
+      const customBorder = customIsLight ? 'border-slate-900/15' : 'border-white/20';
+      return `fixed right-0 top-1/2 -translate-y-1/2 z-30 w-11 h-14 flex flex-col items-center justify-center pl-2 pr-1 ${radiusClass} border border-r-0 ${customBorder} shadow-[-5px_8px_24px_rgba(0,0,0,0.18)] hover:-translate-x-1 active:scale-95 transition-all duration-300 focus:outline-none group cursor-pointer`;
     }
 
     switch (settings.themeColor) {
@@ -2406,6 +2409,10 @@ export default function App() {
   const rawThemeColor = getEffectiveThemeColor(settings);
   const effectiveThemeColor = rawThemeColor;
   const effectiveContrastColor = getThemeContrastColor(rawThemeColor);
+  const effectiveReadableAccent = getReadableAccentColor(rawThemeColor, !!settings.isDarkMode);
+  const effectiveSoftBg = getThemeSoftBg(rawThemeColor, !!settings.isDarkMode, '18');
+  const effectiveSoftBorder = getThemeSoftBorder(rawThemeColor, !!settings.isDarkMode, '40');
+  const effectiveSurfaceBorder = getThemeSurfaceBorder(rawThemeColor, !!settings.isDarkMode);
 
   const headerBackAction = (() => {
     if (activeTab === 'kelola') {
@@ -2462,7 +2469,9 @@ export default function App() {
             </button>
           )}
           <h1 
-            className="text-xl sm:text-2xl font-black tracking-tight leading-normal py-1 drop-shadow-xs text-center truncate px-12 pointer-events-none"
+            className={`text-xl sm:text-2xl font-black tracking-tight leading-normal py-1 text-center truncate px-12 pointer-events-none ${
+              effectiveContrastColor === '#0f172a' ? '' : 'drop-shadow-xs'
+            }`}
             style={{ color: effectiveContrastColor }}
           >
             {activeTab === 'dashboard' && t('nav_dashboard', settings.language || 'id')}
@@ -3119,9 +3128,9 @@ export default function App() {
                   <span 
                     className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-md border"
                     style={{ 
-                      backgroundColor: `${effectiveThemeColor}18`,
-                      color: effectiveThemeColor,
-                      borderColor: `${effectiveThemeColor}40`
+                      backgroundColor: effectiveSoftBg,
+                      color: effectiveReadableAccent,
+                      borderColor: effectiveSoftBorder
                     }}
                   >
                     {effectiveThemeColor.toUpperCase()}
@@ -3169,7 +3178,7 @@ export default function App() {
                 <div className="p-3 bg-white dark:bg-slate-900/80 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div 
-                      className="relative w-9 h-9 rounded-xl overflow-hidden border-2 border-white dark:border-slate-700 shadow-xs shrink-0 cursor-pointer group"
+                      className="relative w-9 h-9 rounded-xl overflow-hidden border-2 border-slate-200 dark:border-slate-700 shadow-xs shrink-0 cursor-pointer group"
                       style={{ backgroundColor: effectiveThemeColor }}
                       title="Klik untuk memilih warna via Color Picker"
                     >
@@ -3357,8 +3366,8 @@ export default function App() {
             <div className="p-4 border-t border-slate-100 dark:border-slate-900 flex justify-end bg-white dark:bg-slate-950">
               <button
                 onClick={() => setShowSettingsModal(false)}
-                className={`w-full py-2.5 text-xs font-bold text-white rounded-xl transition ${getAccentBg()}`}
-                style={settings.themeColor === 'custom' ? { backgroundColor: getAccentColorHex() } : undefined}
+                className={`w-full py-2.5 text-xs font-bold rounded-xl transition ${settings.themeColor === 'custom' ? '' : getAccentBg()}`}
+                style={settings.themeColor === 'custom' ? { backgroundColor: getAccentColorHex(), color: effectiveContrastColor, border: effectiveSurfaceBorder } : undefined}
               >
                 Terapkan Perubahan Tampilan
               </button>
@@ -3373,7 +3382,7 @@ export default function App() {
           type="button"
           onClick={handleScrollToTop}
           className={getScrollTopClasses()}
-          style={settings.themeColor === 'custom' ? { backgroundColor: getAccentColorHex() } : undefined}
+          style={settings.themeColor === 'custom' ? { backgroundColor: getAccentColorHex(), color: effectiveContrastColor } : undefined}
           title="Scroll Ke Atas"
         >
           <ArrowUp className="w-4 h-4 stroke-[2.5] transition-transform duration-300 group-hover:-translate-y-0.5" />

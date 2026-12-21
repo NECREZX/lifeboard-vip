@@ -36,7 +36,7 @@ import { FinancialHealthCard } from '../FinancialHealthCard';
 import { formatIDR } from '../../lib/formatters';
 import { t } from '../../lib/i18n';
 import { isCategoryMatch, isWalletMatch, getBudgetCategoryLabel } from '../../lib/budgetUtils';
-import { getEffectiveThemeColor, getThemeContrastColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSoftBg, getThemeSoftBorder, isLightThemeColor } from '../../lib/theme';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
 
@@ -125,6 +125,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const rawThemeColor = getEffectiveThemeColor(settings);
   const activeThemeColor = rawThemeColor;
   const contrastColor = getThemeContrastColor(rawThemeColor);
+  const isLightBanner = isLightThemeColor(rawThemeColor);
+  const readableAccent = getReadableAccentColor(rawThemeColor, isDark);
 
   const toggleHideBalance = () => {
     setShowHideBalance(prev => {
@@ -238,25 +240,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.9) 100%)'
           }}
         >
-          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="dashboard-banner" />
+          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="dashboard-banner" isLight={isLightBanner} />
           
           {/* Subtle luminous atmospheric glow in the lower corners matching activeThemeColor */}
-          <div 
-            className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none"
-            style={{ backgroundColor: `${activeThemeColor}40` }}
-          />
-          <div 
-            className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none"
-            style={{ backgroundColor: `${activeThemeColor}30` }}
-          />
+          {!isLightBanner && (
+            <>
+              <div 
+                className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none"
+                style={{ backgroundColor: `${activeThemeColor}40` }}
+              />
+              <div 
+                className="absolute left-10 bottom-0 w-64 h-32 rounded-full blur-3xl pointer-events-none"
+                style={{ backgroundColor: `${activeThemeColor}30` }}
+              />
+            </>
+          )}
         </div>
 
         {/* Foreground Content: Total Saldo Utama */}
         <div className="relative z-10">
           {/* Top Row: Badge TOTAL SALDO UTAMA (Kiri) + Notifikasi (Kanan sejajar) */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 border border-white/25 backdrop-blur-md text-white shadow-3xs w-fit">
-              <ShieldCheck className="w-2.5 h-2.5 text-rose-100 shrink-0" />
+            <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full border backdrop-blur-md shadow-3xs w-fit ${
+              isLightBanner
+                ? 'bg-slate-900/8 border-slate-900/15 text-slate-800'
+                : 'bg-white/20 border-white/25 text-white'
+            }`}>
+              <ShieldCheck className={`w-2.5 h-2.5 shrink-0 ${isLightBanner ? 'text-slate-700' : 'text-rose-100'}`} />
               <span className="text-[8px] sm:text-[9px] font-bold tracking-wider uppercase whitespace-nowrap">
                 {t('dash_total_balance', currentLang).toUpperCase()}
               </span>
@@ -265,13 +275,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenNotifications ? onOpenNotifications() : setActiveTab('notifikasi')}
-              className="relative w-7 h-7 text-white hover:opacity-80 flex items-center justify-center cursor-pointer select-none shrink-0 mr-[17px] sm:mr-[19px] drop-shadow-xs"
+              className={`relative w-7 h-7 hover:opacity-80 flex items-center justify-center cursor-pointer select-none shrink-0 mr-[17px] sm:mr-[19px] ${
+                isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-xs'
+              }`}
               title="Buka Pusat Notifikasi"
               aria-label="Notifikasi"
             >
               <BellRing className="w-[21px] h-[21px] sm:w-[22px] sm:h-[22px] stroke-[2.2]" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-300 ring-[1.5px] ring-white/75" />
+                <span className={`absolute top-0.5 right-0.5 w-2 h-2 rounded-full ring-[1.5px] ${
+                  isLightBanner ? 'bg-amber-500 ring-white' : 'bg-amber-300 ring-white/75'
+                }`} />
               )}
             </button>
           </div>
@@ -280,7 +294,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="mt-3.5 sm:mt-2 lg:mt-2.5 flex items-center justify-between gap-3">
             <div className="relative inline-flex items-center min-w-0">
               <h2 
-                className={`text-2xl xs:text-[28px] sm:text-3xl lg:text-[34px] font-black tracking-tight leading-none font-mono text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-opacity duration-150 truncate ${
+                className={`text-2xl xs:text-[28px] sm:text-3xl lg:text-[34px] font-black tracking-tight leading-none font-mono transition-opacity duration-150 truncate ${
+                  isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)]'
+                } ${
                   showHideBalance ? 'opacity-0 select-none pointer-events-none' : 'opacity-100'
                 }`}
                 aria-hidden={showHideBalance}
@@ -290,7 +306,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               {showHideBalance && (
                 <div className="absolute inset-0 flex items-center overflow-hidden">
-                  <span className="text-xl xs:text-2xl sm:text-3xl font-black tracking-wider text-white font-mono drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)] select-none">
+                  <span className={`text-xl xs:text-2xl sm:text-3xl font-black tracking-wider font-mono select-none ${
+                    isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.2)]'
+                  }`}>
                     ••••••••
                   </span>
                 </div>
@@ -300,28 +318,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Bottom Banner Row: Rekap Bulanan (Kiri) + Admin & Mata (Kanan sejajar) */}
           <div className="mt-3.5 sm:mt-2 lg:mt-2.5 flex items-center justify-between gap-2 select-none">
-            <div className="flex items-center gap-2 min-w-0 flex-1 text-white text-left">
+            <div className={`flex items-center gap-2 min-w-0 flex-1 text-left ${isLightBanner ? 'text-slate-900' : 'text-white'}`}>
               {/* 3 mini vertical bars icon matching GoPay */}
-              <div className="flex items-end gap-0.5 h-3.5 w-3 pb-0.5 shrink-0 text-white drop-shadow-3xs">
-                <div className="w-1 h-1.5 bg-white rounded-xs" />
-                <div className="w-1 h-3.5 bg-white rounded-xs" />
-                <div className="w-1 h-2 bg-white rounded-xs" />
+              <div className={`flex items-end gap-0.5 h-3.5 w-3 pb-0.5 shrink-0 ${isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-3xs'}`}>
+                <div className={`w-1 h-1.5 rounded-xs ${isLightBanner ? 'bg-slate-800' : 'bg-white'}`} />
+                <div className={`w-1 h-3.5 rounded-xs ${isLightBanner ? 'bg-slate-800' : 'bg-white'}`} />
+                <div className={`w-1 h-2 rounded-xs ${isLightBanner ? 'bg-slate-800' : 'bg-white'}`} />
               </div>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs leading-tight">
-                  <span className="font-bold text-white tracking-tight drop-shadow-3xs font-mono shrink-0">
+                  <span className={`font-bold tracking-tight font-mono shrink-0 ${isLightBanner ? 'text-slate-900' : 'text-white drop-shadow-3xs'}`}>
                     {showHideBalance ? '••••••' : formatIDR(currentMonthExpenses)}
                   </span>
-                  <span className="text-white/90 font-normal drop-shadow-3xs text-[10px] sm:text-[11px] truncate">
+                  <span className={`font-normal text-[10px] sm:text-[11px] truncate ${isLightBanner ? 'text-slate-700' : 'text-white/90 drop-shadow-3xs'}`}>
                     {currentLang === 'en' ? `spent in ${currentMonthName}` : `udah terpakai di ${currentMonthName}`}
                   </span>
                 </div>
 
                 {currentMonthIncomes > 0 && (
-                  <div className="flex items-center gap-1 text-[10px] text-white/85 leading-tight mt-0.5 truncate">
+                  <div className={`flex items-center gap-1 text-[10px] leading-tight mt-0.5 truncate ${isLightBanner ? 'text-slate-700' : 'text-white/85'}`}>
                     <span className="shrink-0">{currentLang === 'en' ? 'Total Income:' : 'Total Pendapatan:'}</span>
-                    <span className="font-bold text-emerald-200 font-mono drop-shadow-3xs truncate">
+                    <span className={`font-bold font-mono truncate ${isLightBanner ? 'text-emerald-700' : 'text-emerald-200 drop-shadow-3xs'}`}>
                       {showHideBalance ? '••••••' : `+${formatIDR(currentMonthIncomes)}`}
                     </span>
                   </div>
@@ -334,10 +352,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIncludeAdminFee(prev => !prev)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} bg-white/20 hover:bg-white/30 border border-white/30 text-white backdrop-blur-md cursor-pointer transition-all active:scale-95 text-[10px] sm:text-[11px] font-bold shadow-xs select-none whitespace-nowrap`}
+                className={`flex items-center gap-1.5 px-2.5 py-1 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} border backdrop-blur-md cursor-pointer transition-all active:scale-95 text-[10px] sm:text-[11px] font-bold shadow-xs select-none whitespace-nowrap ${
+                  isLightBanner
+                    ? 'bg-slate-900/8 hover:bg-slate-900/14 border-slate-900/18 text-slate-900'
+                    : 'bg-white/20 hover:bg-white/30 border-white/30 text-white'
+                }`}
                 title={includeAdminFee ? "Biaya admin transfer: Aktif (dipotong) • Klik untuk ubah" : "Biaya admin transfer: Nonaktif • Klik untuk ubah"}
               >
-                <div className={`w-2 h-2 rounded-full ${includeAdminFee ? 'bg-emerald-300' : 'bg-white/40'}`} />
+                <div className={`w-2 h-2 rounded-full ${
+                  includeAdminFee
+                    ? isLightBanner ? 'bg-emerald-600' : 'bg-emerald-300'
+                    : isLightBanner ? 'bg-slate-900/30' : 'bg-white/40'
+                }`} />
                 <span>Admin</span>
               </button>
 
@@ -345,7 +371,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 type="button"
                 onClick={toggleHideBalance}
                 title={showHideBalance ? (currentLang === 'en' ? "Show Main Balance" : "Tampilkan Saldo Utama") : (currentLang === 'en' ? "Hide Main Balance" : "Sembunyikan Saldo Utama")}
-                className={`p-1.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} transition-all flex items-center justify-center cursor-pointer shadow-xs active:scale-95 bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-md shrink-0`}
+                className={`p-1.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-xl'} transition-all flex items-center justify-center cursor-pointer shadow-xs active:scale-95 border backdrop-blur-md shrink-0 ${
+                  isLightBanner
+                    ? 'bg-slate-900/8 hover:bg-slate-900/14 text-slate-900 border-slate-900/18'
+                    : 'bg-white/20 hover:bg-white/30 text-white border-white/30'
+                }`}
               >
                 {showHideBalance ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
               </button>
@@ -398,10 +428,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           }
         }
 
-        const isObsidianDark =
-          isDark &&
-          (activeThemeColor.toLowerCase() === '#0f172a' || activeThemeColor.toLowerCase() === '#020617');
-        const aiDisplayColor = isObsidianDark ? '#ffffff' : activeThemeColor;
+        const aiDisplayColor = readableAccent;
+        const aiSoftBg = getThemeSoftBg(activeThemeColor, isDark, '1F');
+        const aiBorderColor = getThemeSoftBorder(activeThemeColor, isDark, '40');
 
         return (
           <>
@@ -426,17 +455,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     : {
                         border: isDark
                           ? '1.5px solid rgba(255, 255, 255, 0.16)'
-                          : `1.5px solid ${activeThemeColor}40`,
+                          : `1.5px solid ${aiBorderColor}`,
                         boxShadow: isDark
                           ? '0 8px 24px rgba(0, 0, 0, 0.55)'
-                          : `0 6px 20px rgba(0, 0, 0, 0.12), 0 2px 8px ${activeThemeColor}24`,
+                          : `0 6px 20px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(15, 23, 42, 0.08)`,
                       }
                 }
               >
                 <div
                   className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: isObsidianDark ? 'rgba(255,255,255,0.14)' : `${activeThemeColor}1F`,
+                    backgroundColor: aiSoftBg,
                     color: aiDisplayColor,
                   }}
                 >

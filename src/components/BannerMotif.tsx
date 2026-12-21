@@ -10,12 +10,14 @@ interface BannerMotifOverlayProps {
   motif?: BannerMotif;
   idPrefix?: string;
   className?: string;
+  isLight?: boolean;
 }
 
 export const BannerMotifOverlay: React.FC<BannerMotifOverlayProps> = ({
   motif = 'songket',
   idPrefix = 'banner',
-  className = 'w-full h-full opacity-45 mix-blend-overlay pointer-events-none'
+  className,
+  isLight = false,
 }) => {
   if (motif === 'polos') {
     return null;
@@ -30,9 +32,14 @@ export const BannerMotifOverlay: React.FC<BannerMotifOverlayProps> = ({
     motif;
 
   const patternId = `${idPrefix}-motif-${resolvedMotif}`;
+  const resolvedClassName =
+    className ||
+    (isLight
+      ? 'w-full h-full opacity-[0.09] text-slate-900 pointer-events-none'
+      : 'w-full h-full opacity-45 mix-blend-overlay pointer-events-none');
 
   return (
-    <svg className={className} xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <svg className={resolvedClassName} xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
       <defs>
         {/* Motif 2: Songket Nusantara Tradisional (Belah Ketupat & Bunga Melati Mewah) */}
         {resolvedMotif === 'songket' && (

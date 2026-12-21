@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardRadius, UserSettings } from '../types';
-import { getEffectiveThemeColor } from '../lib/theme';
+import { getEffectiveThemeColor, isNearWhiteColor } from '../lib/theme';
 
 interface CurvedHeaderBannerProps {
   settings?: Partial<UserSettings>;
@@ -21,6 +21,7 @@ interface CurvedHeaderBannerProps {
 export const CurvedHeaderBanner: React.FC<CurvedHeaderBannerProps> = ({ settings }) => {
   const cardRadius: CardRadius = settings?.cardRadius || 'rounded';
   const activeThemeColor = getEffectiveThemeColor(settings);
+  const isNearWhite = !settings?.isDarkMode && isNearWhiteColor(activeThemeColor);
 
   const cornerRadius =
     cardRadius === 'sharp' ? '0px' : cardRadius === 'extra' ? '44px' : '24px';
@@ -32,6 +33,7 @@ export const CurvedHeaderBanner: React.FC<CurvedHeaderBannerProps> = ({ settings
         backgroundColor: activeThemeColor,
         borderBottomLeftRadius: cornerRadius,
         borderBottomRightRadius: cornerRadius,
+        borderBottom: isNearWhite ? '1px solid rgba(15, 23, 42, 0.12)' : undefined,
       }}
       aria-hidden="true"
     />
@@ -88,6 +90,7 @@ export const SubMenuFloatingSheet: React.FC<SubMenuFloatingSheetProps> = ({
 }) => {
   const cardRadius: CardRadius = settings?.cardRadius || 'rounded';
   const activeThemeColor = getEffectiveThemeColor(settings);
+  const isNearWhite = !settings?.isDarkMode && isNearWhiteColor(activeThemeColor);
 
   // Sheet apex sits uniformly 48px below the fixed navbar header —
   // lower and more breathable than hugging the navbar, yet clearly taller than main Pengaturan (127–164px).
@@ -105,6 +108,7 @@ export const SubMenuFloatingSheet: React.FC<SubMenuFloatingSheetProps> = ({
         style={{
           height: `${capConfig.backdropH + 4}px`,
           backgroundColor: activeThemeColor,
+          borderBottom: isNearWhite && cardRadius === 'sharp' ? '1px solid rgba(15, 23, 42, 0.12)' : undefined,
         }}
         aria-hidden="true"
       >
@@ -115,6 +119,7 @@ export const SubMenuFloatingSheet: React.FC<SubMenuFloatingSheetProps> = ({
               height: `${capConfig.capH + 1}px`,
               borderTopLeftRadius: `${capConfig.cornerR}px`,
               borderTopRightRadius: `${capConfig.cornerR}px`,
+              borderTop: isNearWhite ? '1px solid rgba(15, 23, 42, 0.12)' : undefined,
             }}
           />
         )}

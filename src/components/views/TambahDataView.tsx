@@ -41,7 +41,7 @@ import {
 } from '../../types';
 import { IconRenderer } from '../IconRenderer';
 import { formatIDR, getLocalDateString } from '../../lib/formatters';
-import { getEffectiveThemeColor, getThemeContrastColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSurfaceBorder, isLightThemeColor } from '../../lib/theme';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
 
@@ -129,6 +129,10 @@ export function TambahDataView({
   const contrastColor = useMemo(() => {
     return getThemeContrastColor(rawThemeColor);
   }, [rawThemeColor]);
+
+  const isLightBanner = useMemo(() => isLightThemeColor(rawThemeColor), [rawThemeColor]);
+  const readableAccent = useMemo(() => getReadableAccentColor(rawThemeColor, isDarkMode), [rawThemeColor, isDarkMode]);
+  const surfaceBorder = useMemo(() => getThemeSurfaceBorder(rawThemeColor, isDarkMode), [rawThemeColor, isDarkMode]);
 
   // Radius for Enclosing Card exactly matching DashboardView
   const enclosingCardRadiusClass = useMemo(() => {
@@ -762,13 +766,15 @@ export function TambahDataView({
             WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.9) 100%)'
           }}
         >
-          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="tambah-banner" />
+          <BannerMotifOverlay motif={settings?.bannerMotif} idPrefix="tambah-banner" isLight={isLightBanner} />
 
           {/* Luminous soft atmospheric glow matching resolvedAccent (Bersih tanpa bayangan gelap berkabut) */}
-          <div 
-            className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none" 
-            style={{ backgroundColor: isDarkMode ? `${rawThemeColor}20` : `${resolvedAccent}35` }}
-          />
+          {!isLightBanner && (
+            <div 
+              className="absolute right-0 bottom-0 w-72 h-40 rounded-full blur-3xl pointer-events-none" 
+              style={{ backgroundColor: isDarkMode ? `${rawThemeColor}20` : `${resolvedAccent}35` }}
+            />
+          )}
         </div>
 
         {/* Foreground in Banner: Tabs + Scroll Dots + Centered Histori Data Button */}
@@ -790,10 +796,14 @@ export function TambahDataView({
                       onClick={() => setActiveForm(tab.id)}
                       className={`w-full py-2.5 px-2 ${buttonRadiusClass} text-xs font-black text-center truncate transition-all duration-150 cursor-pointer ${
                         isActive 
-                          ? 'bg-white text-slate-900 shadow-md font-black scale-100 ring-2 ring-white/50' 
-                          : 'text-white hover:bg-white/20 bg-white/10 backdrop-blur-xs border border-white/20'
+                          ? isLightBanner
+                            ? 'bg-slate-900 text-white shadow-md font-black scale-100'
+                            : 'bg-white text-slate-900 shadow-md font-black scale-100 ring-2 ring-white/50'
+                          : isLightBanner
+                            ? 'text-slate-800 hover:bg-slate-900/14 bg-slate-900/8 backdrop-blur-xs border border-slate-900/15'
+                            : 'text-white hover:bg-white/20 bg-white/10 backdrop-blur-xs border border-white/20'
                       }`}
-                      style={isActive ? { color: resolvedAccent } : undefined}
+                      style={isActive ? (isLightBanner ? { color: '#ffffff' } : { color: readableAccent }) : undefined}
                     >
                       {tab.label}
                     </button>
@@ -812,7 +822,9 @@ export function TambahDataView({
                   type="button"
                   onClick={() => scrollToTabPage(idx)}
                   className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
-                    activeTabPageIndex === idx ? 'w-5 bg-white shadow-xs' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                    activeTabPageIndex === idx
+                      ? isLightBanner ? 'w-5 bg-slate-900 shadow-xs' : 'w-5 bg-white shadow-xs'
+                      : isLightBanner ? 'w-1.5 bg-slate-900/25 hover:bg-slate-900/50' : 'w-1.5 bg-white/40 hover:bg-white/70'
                   }`}
                   aria-label={`Slide ${idx + 1}`}
                 />
@@ -829,9 +841,13 @@ export function TambahDataView({
                 setShowDuplicateModal(true);
               }}
               title="Histori Data yang Lalu"
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white border border-white/30 backdrop-blur-md text-xs font-black shadow-xs transition duration-150 cursor-pointer"
+              className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full active:scale-95 border backdrop-blur-md text-xs font-black shadow-xs transition duration-150 cursor-pointer ${
+                isLightBanner
+                  ? 'bg-slate-900/8 hover:bg-slate-900/14 text-slate-900 border-slate-900/18'
+                  : 'bg-white/20 hover:bg-white/30 text-white border-white/30'
+              }`}
             >
-              <Download className="w-3.5 h-3.5 text-white" />
+              <Download className={`w-3.5 h-3.5 ${isLightBanner ? 'text-slate-900' : 'text-white'}`} />
               <span>Histori Data</span>
             </button>
           </div>
@@ -1659,7 +1675,7 @@ export function TambahDataView({
           <button
             type="button"
             onClick={handleSave}
-            style={settings.themeColor === 'custom' ? { backgroundColor: resolvedAccent, color: '#ffffff' } : undefined}
+            style={settings.themeColor === 'custom' ? { backgroundColor: resolvedAccent, color: contrastColor, border: surfaceBorder } : undefined}
             className={`flex-1 py-4 px-6 ${buttonRadiusClass} font-black text-sm shadow-md hover:shadow-lg transition active:scale-98 cursor-pointer text-center ${getAccentBg()}`}
           >
             {isEdit ? 'Simpan Perubahan' : 'Simpan'}
