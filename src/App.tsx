@@ -178,8 +178,12 @@ export default function App() {
         const dateStr = (!n.date || n.date.trim().toLowerCase() === 'baru saja' || n.date.trim().toLowerCase() === 'just now')
           ? formatNotificationDateTime(ts, n.id, 'id')
           : n.date;
+        const cleanTitle = typeof n.title === 'string'
+          ? n.title.replace(/^[🚨⚠️]+\s*/u, '')
+          : n.title;
         return {
           ...n,
+          title: cleanTitle,
           createdAt: ts,
           date: dateStr
         };
@@ -920,7 +924,7 @@ export default function App() {
 
           if (totalExpensesForBudget > budgetLimit) {
             triggerNotification(
-              settings.language === 'en' ? '🚨 Budget Limit Exceeded!' : '🚨 Anggaran Melebihi Batas!',
+              settings.language === 'en' ? 'Budget Limit Exceeded!' : 'Anggaran Melebihi Batas!',
               settings.language === 'en'
                 ? `Warning: Expenses for ${budgetLabel} exceeded limit of Rp ${budgetLimit.toLocaleString('id-ID')}! (Recorded: Rp ${totalExpensesForBudget.toLocaleString('id-ID')})`
                 : `Peringatan: Pengeluaran untuk ${budgetLabel} telah melebihi batas anggaran Rp ${budgetLimit.toLocaleString('id-ID')}! (Tercatat: Rp ${totalExpensesForBudget.toLocaleString('id-ID')})`,
@@ -928,7 +932,7 @@ export default function App() {
             );
           } else if (totalExpensesForBudget === budgetLimit) {
             triggerNotification(
-              settings.language === 'en' ? '⚠️ Budget Exhausted!' : '⚠️ Anggaran Sudah Habis!',
+              settings.language === 'en' ? 'Budget Exhausted!' : 'Anggaran Sudah Habis!',
               settings.language === 'en'
                 ? `Expenses for ${budgetLabel} have used 100% of your Rp ${budgetLimit.toLocaleString('id-ID')} budget (Rp 0 left).`
                 : `Pengeluaran untuk ${budgetLabel} telah menghabiskan 100% batas anggaran Rp ${budgetLimit.toLocaleString('id-ID')} (Sisa Rp 0).`,
