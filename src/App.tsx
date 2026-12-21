@@ -926,12 +926,22 @@ export default function App() {
                 : `Peringatan: Pengeluaran untuk ${budgetLabel} telah melebihi batas anggaran Rp ${budgetLimit.toLocaleString('id-ID')}! (Tercatat: Rp ${totalExpensesForBudget.toLocaleString('id-ID')})`,
               'warning'
             );
-          } else if (totalExpensesForBudget > budgetLimit * 0.8) {
+          } else if (totalExpensesForBudget === budgetLimit) {
             triggerNotification(
-              settings.language === 'en' ? 'Budget Near Limit' : 'Anggaran Mendekati Limit',
+              settings.language === 'en' ? '⚠️ Budget Exhausted!' : '⚠️ Anggaran Sudah Habis!',
               settings.language === 'en'
-                ? `Expenses for ${budgetLabel} reached 80% of limit Rp ${budgetLimit.toLocaleString('id-ID')}`
-                : `Pengeluaran untuk ${budgetLabel} telah mencapai 80% dari batas Rp ${budgetLimit.toLocaleString('id-ID')}`,
+                ? `Expenses for ${budgetLabel} have used 100% of your Rp ${budgetLimit.toLocaleString('id-ID')} budget (Rp 0 left).`
+                : `Pengeluaran untuk ${budgetLabel} telah menghabiskan 100% batas anggaran Rp ${budgetLimit.toLocaleString('id-ID')} (Sisa Rp 0).`,
+              'warning'
+            );
+          } else if (totalExpensesForBudget >= budgetLimit * 0.8) {
+            const remainingBudget = Math.max(0, budgetLimit - totalExpensesForBudget);
+            const usagePct = Math.round((totalExpensesForBudget / budgetLimit) * 100);
+            triggerNotification(
+              settings.language === 'en' ? 'Budget Near Limit' : 'Sisa Anggaran Menipis',
+              settings.language === 'en'
+                ? `Expenses for ${budgetLabel} reached ${usagePct}% of Rp ${budgetLimit.toLocaleString('id-ID')} (Rp ${remainingBudget.toLocaleString('id-ID')} left).`
+                : `Pengeluaran untuk ${budgetLabel} mencapai ${usagePct}% dari Rp ${budgetLimit.toLocaleString('id-ID')} (Sisa Rp ${remainingBudget.toLocaleString('id-ID')}).`,
               'warning'
             );
           }
@@ -990,11 +1000,6 @@ export default function App() {
     };
     setTransactions(prev => [newTx, ...prev]);
     
-    // Warn budget limits if expense added
-    if (data.type === 'pengeluaran') {
-      checkBudgetLimit(data);
-    }
-
     let title = 'Pengeluaran Baru';
     if (data.type === 'pemasukan') title = 'Pemasukan Baru';
     else if (data.type === 'transfer') title = 'Transfer Saldo Berhasil';
@@ -1004,6 +1009,11 @@ export default function App() {
       `${data.description} sebesar ${formatIDR(data.amount)} berhasil dicatat.`,
       'success'
     );
+
+    // Warn budget limits after recording expense so warning toast stacks cleanly on top
+    if (data.type === 'pengeluaran') {
+      checkBudgetLimit(data);
+    }
 
     setActiveTab('transaksi');
     window.scrollTo(0, 0);
