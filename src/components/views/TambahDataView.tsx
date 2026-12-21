@@ -41,7 +41,7 @@ import {
 } from '../../types';
 import { IconRenderer } from '../IconRenderer';
 import { formatIDR, getLocalDateString } from '../../lib/formatters';
-import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSurfaceBorder, isLightThemeColor } from '../../lib/theme';
+import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSoftBg, getThemeSoftBorder, getThemeSurfaceBorder, isLightThemeColor } from '../../lib/theme';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
 
@@ -133,6 +133,9 @@ export function TambahDataView({
   const isLightBanner = useMemo(() => isLightThemeColor(rawThemeColor), [rawThemeColor]);
   const readableAccent = useMemo(() => getReadableAccentColor(rawThemeColor, isDarkMode), [rawThemeColor, isDarkMode]);
   const surfaceBorder = useMemo(() => getThemeSurfaceBorder(rawThemeColor, isDarkMode), [rawThemeColor, isDarkMode]);
+  const themeSoftBg = useMemo(() => getThemeSoftBg(rawThemeColor, isDarkMode, '14'), [rawThemeColor, isDarkMode]);
+  const themeIconBg = useMemo(() => getThemeSoftBg(rawThemeColor, isDarkMode, '24'), [rawThemeColor, isDarkMode]);
+  const themeSoftBorder = useMemo(() => getThemeSoftBorder(rawThemeColor, isDarkMode, '55'), [rawThemeColor, isDarkMode]);
 
   // Radius for Enclosing Card exactly matching DashboardView
   const enclosingCardRadiusClass = useMemo(() => {
@@ -220,6 +223,48 @@ export function TambahDataView({
       behavior: 'smooth'
     });
     setActiveWalletPageIndex(pageIdx);
+  };
+
+  const [activeTransferFromPageIndex, setActiveTransferFromPageIndex] = useState(0);
+  const transferFromWalletRef = useRef<HTMLDivElement>(null);
+
+  const handleTransferFromScroll = () => {
+    if (!transferFromWalletRef.current) return;
+    const { scrollLeft, clientWidth } = transferFromWalletRef.current;
+    if (clientWidth > 0) {
+      const page = Math.round(scrollLeft / clientWidth);
+      setActiveTransferFromPageIndex(Math.min(walletPages.length - 1, Math.max(0, page)));
+    }
+  };
+
+  const scrollToTransferFromPage = (pageIdx: number) => {
+    if (!transferFromWalletRef.current) return;
+    transferFromWalletRef.current.scrollTo({
+      left: pageIdx * transferFromWalletRef.current.clientWidth,
+      behavior: 'smooth'
+    });
+    setActiveTransferFromPageIndex(pageIdx);
+  };
+
+  const [activeTransferToPageIndex, setActiveTransferToPageIndex] = useState(0);
+  const transferToWalletRef = useRef<HTMLDivElement>(null);
+
+  const handleTransferToScroll = () => {
+    if (!transferToWalletRef.current) return;
+    const { scrollLeft, clientWidth } = transferToWalletRef.current;
+    if (clientWidth > 0) {
+      const page = Math.round(scrollLeft / clientWidth);
+      setActiveTransferToPageIndex(Math.min(walletPages.length - 1, Math.max(0, page)));
+    }
+  };
+
+  const scrollToTransferToPage = (pageIdx: number) => {
+    if (!transferToWalletRef.current) return;
+    transferToWalletRef.current.scrollTo({
+      left: pageIdx * transferToWalletRef.current.clientWidth,
+      behavior: 'smooth'
+    });
+    setActiveTransferToPageIndex(pageIdx);
   };
 
   // Common Transaction fields
@@ -783,10 +828,10 @@ export function TambahDataView({
           <div 
             ref={tabsContainerRef}
             onScroll={handleTabsScroll}
-            className="flex overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory"
+            className="flex overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-1.5 -my-1.5"
           >
             {tabPages.map((page, pIdx) => (
-              <div key={pIdx} className="w-full shrink-0 grid grid-cols-3 gap-2 px-0.5 snap-start">
+              <div key={pIdx} className="w-full shrink-0 grid grid-cols-3 gap-2 px-1 snap-start">
                 {page.map((tab) => {
                   const isActive = activeForm === tab.id;
                   return (
@@ -903,7 +948,6 @@ export function TambahDataView({
         {(activeForm === 'pengeluaran' || activeForm === 'pemasukan' || activeForm === 'transfer' || activeForm === 'budgeting' || activeForm === 'tabungan') && (() => {
           const isTargetAdmin = activeForm === 'transfer' && activeTransferField === 'adminFee';
           const { val: heroValue } = getActiveFieldTarget();
-          const heroNum = parseAmountInput(heroValue);
           const heroDisplay = heroValue ? Number(heroValue).toLocaleString('id-ID') : '0';
 
           return (
@@ -987,12 +1031,6 @@ export function TambahDataView({
                   </span>
                 </div>
               </div>
-
-              {heroNum > 0 && (
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">
-                  {formatIDR(heroNum)}
-                </span>
-              )}
 
               {/* Quick Amount Shortcuts Pills */}
               <div className="flex items-center gap-1.5 sm:gap-2 mt-4 flex-wrap justify-center">
@@ -1301,36 +1339,150 @@ export function TambahDataView({
           {/* TRANSFER FORM DETAILS */}
           {activeForm === 'transfer' && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Dompet Asal (Dari)
-                  </label>
-                  <select
-                    value={selectedWalletId}
-                    onChange={(e) => setSelectedWalletId(e.target.value)}
-                    className={cleanInputClass}
-                  >
-                    {wallets.map((w) => (
-                      <option key={w.id} value={w.id}>{w.name}</option>
-                    ))}
-                  </select>
+              {/* Dompet Asal (Dari) - Scrollable Pill Selector */}
+              <div className="flex flex-col gap-2">
+                <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Dompet Asal (Dari)
+                </label>
+
+                <div
+                  ref={transferFromWalletRef}
+                  onScroll={handleTransferFromScroll}
+                  className="flex overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory"
+                >
+                  {walletPages.map((page, pIdx) => (
+                    <div key={pIdx} className="w-full shrink-0 grid grid-cols-2 gap-2.5 px-0.5 snap-start">
+                      {page.map((w: any) => {
+                        if (w.isAdd) {
+                          return (
+                            <button
+                              key={w.id}
+                              type="button"
+                              onClick={onOpenManageWallets}
+                              className={`w-full flex items-center justify-center gap-1.5 py-3 px-3 ${inputRadiusClass} border border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer`}
+                            >
+                              <Plus className="w-4 h-4 shrink-0" />
+                              <span className="truncate">Tambah Akun</span>
+                            </button>
+                          );
+                        }
+
+                        const isSelected = selectedWalletId === w.id;
+                        return (
+                          <button
+                            key={w.id}
+                            type="button"
+                            onClick={() => setSelectedWalletId(w.id)}
+                            style={isSelected ? {
+                              backgroundColor: resolvedAccent,
+                              borderColor: resolvedAccent,
+                              color: contrastColor
+                            } : undefined}
+                            className={`w-full flex items-center justify-center gap-2 py-3 px-3 ${inputRadiusClass} border text-xs font-bold transition-all cursor-pointer ${
+                              isSelected
+                                ? 'shadow-xs scale-100'
+                                : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            <IconRenderer name={w.icon || 'Wallet'} className="w-6 h-6 shrink-0" />
+                            <span className="truncate">{w.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Dompet Tujuan (Ke)
-                  </label>
-                  <select
-                    value={selectedToWalletId}
-                    onChange={(e) => setSelectedToWalletId(e.target.value)}
-                    className={cleanInputClass}
-                  >
-                    {wallets.map((w) => (
-                      <option key={w.id} value={w.id}>{w.name}</option>
+                {walletPages.length > 1 && (
+                  <div className="flex items-center justify-center gap-1.5 pt-1.5">
+                    {walletPages.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => scrollToTransferFromPage(idx)}
+                        className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                          activeTransferFromPageIndex === idx
+                            ? 'w-4 bg-slate-700 dark:bg-slate-300'
+                            : 'w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+                        }`}
+                        aria-label={`Dompet Asal Halaman ${idx + 1}`}
+                      />
                     ))}
-                  </select>
+                  </div>
+                )}
+              </div>
+
+              {/* Dompet Tujuan (Ke) - Scrollable Pill Selector */}
+              <div className="flex flex-col gap-2">
+                <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Dompet Tujuan (Ke)
+                </label>
+
+                <div
+                  ref={transferToWalletRef}
+                  onScroll={handleTransferToScroll}
+                  className="flex overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory"
+                >
+                  {walletPages.map((page, pIdx) => (
+                    <div key={pIdx} className="w-full shrink-0 grid grid-cols-2 gap-2.5 px-0.5 snap-start">
+                      {page.map((w: any) => {
+                        if (w.isAdd) {
+                          return (
+                            <button
+                              key={w.id}
+                              type="button"
+                              onClick={onOpenManageWallets}
+                              className={`w-full flex items-center justify-center gap-1.5 py-3 px-3 ${inputRadiusClass} border border-dashed border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer`}
+                            >
+                              <Plus className="w-4 h-4 shrink-0" />
+                              <span className="truncate">Tambah Akun</span>
+                            </button>
+                          );
+                        }
+
+                        const isSelected = selectedToWalletId === w.id;
+                        return (
+                          <button
+                            key={w.id}
+                            type="button"
+                            onClick={() => setSelectedToWalletId(w.id)}
+                            style={isSelected ? {
+                              backgroundColor: resolvedAccent,
+                              borderColor: resolvedAccent,
+                              color: contrastColor
+                            } : undefined}
+                            className={`w-full flex items-center justify-center gap-2 py-3 px-3 ${inputRadiusClass} border text-xs font-bold transition-all cursor-pointer ${
+                              isSelected
+                                ? 'shadow-xs scale-100'
+                                : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            <IconRenderer name={w.icon || 'Wallet'} className="w-6 h-6 shrink-0" />
+                            <span className="truncate">{w.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
+
+                {walletPages.length > 1 && (
+                  <div className="flex items-center justify-center gap-1.5 pt-1.5">
+                    {walletPages.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => scrollToTransferToPage(idx)}
+                        className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                          activeTransferToPageIndex === idx
+                            ? 'w-4 bg-slate-700 dark:bg-slate-300'
+                            : 'w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+                        }`}
+                        aria-label={`Dompet Tujuan Halaman ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Description */}
@@ -1394,20 +1546,68 @@ export function TambahDataView({
 
             const isCategoryActive = (cId: string) => isAllCats || budgetSelectedCategoryIds.includes(cId);
 
+            const changeBudgetMonth = (delta: number) => {
+              const fallback = new Date();
+              const match = /^(\d{4})-(\d{2})$/.exec(budgetMonth || '');
+              const year = match ? parseInt(match[1], 10) : fallback.getFullYear();
+              const monthIdx = match ? parseInt(match[2], 10) - 1 : fallback.getMonth();
+              const d = new Date(year, monthIdx + delta, 1);
+              setBudgetMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+            };
+
+            const formattedBudgetMonthLabel = (() => {
+              const match = /^(\d{4})-(\d{2})$/.exec(budgetMonth || '');
+              const d = match
+                ? new Date(parseInt(match[1], 10), parseInt(match[2], 10) - 1, 1)
+                : new Date();
+              return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            })();
+
             return (
               <>
-                {/* Month Picker */}
+                {/* Period Pill Month Picker */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     Bulan Anggaran
                   </label>
-                  <input
-                    type="month"
-                    value={budgetMonth}
-                    onChange={(e) => setBudgetMonth(e.target.value)}
-                    className={cleanInputClass}
-                    required
-                  />
+                  <div className={`p-2 flex items-center justify-between gap-2 ${inputRadiusClass} bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/90 dark:border-slate-700/80 select-none`}>
+                    <button
+                      type="button"
+                      onClick={() => changeBudgetMonth(-1)}
+                      aria-label="Bulan Sebelumnya"
+                      title="Bulan Sebelumnya"
+                      className={`w-9 h-9 ${buttonRadiusClass} flex items-center justify-center shrink-0 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs transition active:scale-95 cursor-pointer`}
+                    >
+                      <ChevronLeft className="w-4 h-4 stroke-[2.3]" />
+                    </button>
+
+                    <div className="flex items-center justify-center gap-2 min-w-0 px-2">
+                      <div
+                        className={`w-7 h-7 ${buttonRadiusClass} flex items-center justify-center shrink-0`}
+                        style={{ backgroundColor: themeIconBg, color: readableAccent }}
+                      >
+                        <Calendar className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="text-left min-w-0">
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block leading-none">
+                          Periode
+                        </span>
+                        <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate block mt-0.5 capitalize">
+                          {formattedBudgetMonthLabel}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => changeBudgetMonth(1)}
+                      aria-label="Bulan Berikutnya"
+                      title="Bulan Berikutnya"
+                      className={`w-9 h-9 ${buttonRadiusClass} flex items-center justify-center shrink-0 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs transition active:scale-95 cursor-pointer`}
+                    >
+                      <ChevronRight className="w-4 h-4 stroke-[2.3]" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Wallets Multi-Select */}
@@ -1419,7 +1619,8 @@ export function TambahDataView({
                     <button
                       type="button"
                       onClick={toggleAllWallets}
-                      className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+                      className="text-[10px] font-bold hover:underline cursor-pointer"
+                      style={{ color: readableAccent }}
                     >
                       {isAllWals ? 'Batal Pilih Semua' : 'Pilih Semua'}
                     </button>
@@ -1429,19 +1630,27 @@ export function TambahDataView({
                     <button
                       type="button"
                       onClick={toggleAllWallets}
+                      style={isAllWals ? {
+                        backgroundColor: themeSoftBg,
+                        borderColor: themeSoftBorder,
+                        color: readableAccent
+                      } : undefined}
                       className={`flex items-center justify-between p-3 ${inputRadiusClass} border text-left transition cursor-pointer ${
                         isAllWals
-                          ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-200'
+                          ? ''
                           : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`w-8 h-8 ${buttonRadiusClass} bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0`}>
+                        <div
+                          className={`w-8 h-8 ${buttonRadiusClass} flex items-center justify-center shrink-0`}
+                          style={{ backgroundColor: themeIconBg, color: readableAccent }}
+                        >
                           <Layers className="w-4 h-4" />
                         </div>
                         <span className="text-xs font-bold truncate">Semua Dompet (Global)</span>
                       </div>
-                      {isAllWals && <Check className="w-4 h-4 text-purple-600 shrink-0" />}
+                      {isAllWals && <Check className="w-4 h-4 shrink-0" style={{ color: readableAccent }} />}
                     </button>
 
                     {wallets.map((w) => {
@@ -1451,9 +1660,14 @@ export function TambahDataView({
                           key={w.id}
                           type="button"
                           onClick={() => toggleSingleWallet(w.id)}
+                          style={active && !isAllWals ? {
+                            backgroundColor: themeSoftBg,
+                            borderColor: themeSoftBorder,
+                            color: readableAccent
+                          } : undefined}
                           className={`flex items-center justify-between p-3 ${inputRadiusClass} border text-left transition cursor-pointer ${
                             active && !isAllWals
-                              ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-200'
+                              ? ''
                               : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                           }`}
                         >
@@ -1466,7 +1680,7 @@ export function TambahDataView({
                             </div>
                             <span className="text-xs font-bold truncate">{w.name}</span>
                           </div>
-                          {active && <Check className="w-4 h-4 text-purple-600 shrink-0" />}
+                          {active && <Check className="w-4 h-4 shrink-0" style={{ color: readableAccent }} />}
                         </button>
                       );
                     })}
@@ -1482,7 +1696,8 @@ export function TambahDataView({
                     <button
                       type="button"
                       onClick={toggleAllCategories}
-                      className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+                      className="text-[10px] font-bold hover:underline cursor-pointer"
+                      style={{ color: readableAccent }}
                     >
                       {isAllCats ? 'Batal Pilih Semua' : 'Pilih Semua'}
                     </button>
@@ -1492,19 +1707,27 @@ export function TambahDataView({
                     <button
                       type="button"
                       onClick={toggleAllCategories}
+                      style={isAllCats ? {
+                        backgroundColor: themeSoftBg,
+                        borderColor: themeSoftBorder,
+                        color: readableAccent
+                      } : undefined}
                       className={`flex items-center justify-between p-3 ${inputRadiusClass} border text-left transition cursor-pointer ${
                         isAllCats
-                          ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-200'
+                          ? ''
                           : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`w-8 h-8 ${buttonRadiusClass} bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0`}>
+                        <div
+                          className={`w-8 h-8 ${buttonRadiusClass} flex items-center justify-center shrink-0`}
+                          style={{ backgroundColor: themeIconBg, color: readableAccent }}
+                        >
                           <Layers className="w-4 h-4" />
                         </div>
                         <span className="text-xs font-bold truncate">Semua Kategori (Batas Total)</span>
                       </div>
-                      {isAllCats && <Check className="w-4 h-4 text-purple-600 shrink-0" />}
+                      {isAllCats && <Check className="w-4 h-4 shrink-0" style={{ color: readableAccent }} />}
                     </button>
 
                     {categories.map((c) => {
@@ -1514,9 +1737,14 @@ export function TambahDataView({
                           key={c.id}
                           type="button"
                           onClick={() => toggleSingleCategory(c.id)}
+                          style={active && !isAllCats ? {
+                            backgroundColor: themeSoftBg,
+                            borderColor: themeSoftBorder,
+                            color: readableAccent
+                          } : undefined}
                           className={`flex items-center justify-between p-3 ${inputRadiusClass} border text-left transition cursor-pointer ${
                             active && !isAllCats
-                              ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700 text-purple-950 dark:text-purple-200'
+                              ? ''
                               : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                           }`}
                         >
@@ -1529,7 +1757,7 @@ export function TambahDataView({
                             </div>
                             <span className="text-xs font-bold truncate">{c.name}</span>
                           </div>
-                          {active && <Check className="w-4 h-4 text-purple-600 shrink-0" />}
+                          {active && <Check className="w-4 h-4 shrink-0" style={{ color: readableAccent }} />}
                         </button>
                       );
                     })}
@@ -1887,10 +2115,10 @@ export function TambahDataView({
                           </span>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-xs font-black font-mono text-purple-600 dark:text-purple-400">
+                          <span className="text-xs font-black font-mono" style={{ color: readableAccent }}>
                             {formatIDR(lim)}
                           </span>
-                          <span className="block text-[10px] font-bold text-purple-600 dark:text-purple-400 group-hover:underline">
+                          <span className="block text-[10px] font-bold group-hover:underline" style={{ color: readableAccent }}>
                             Salin ➜
                           </span>
                         </div>

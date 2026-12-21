@@ -15,7 +15,6 @@ import {
   Receipt, 
   Eye, 
   EyeOff, 
-  ShieldCheck,
   Sparkles,
   ArrowUpRight,
   ChevronRight,
@@ -261,12 +260,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="relative z-10">
           {/* Top Row: Badge TOTAL SALDO UTAMA (Kiri) + Notifikasi (Kanan sejajar) */}
           <div className="flex items-center justify-between gap-2">
-            <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full border backdrop-blur-md shadow-3xs w-fit ${
+            <div className={`flex items-center px-2.5 py-0.5 rounded-full border backdrop-blur-md shadow-3xs w-fit ${
               isLightBanner
                 ? 'bg-slate-900/8 border-slate-900/15 text-slate-800'
                 : 'bg-white/20 border-white/25 text-white'
             }`}>
-              <ShieldCheck className={`w-2.5 h-2.5 shrink-0 ${isLightBanner ? 'text-slate-700' : 'text-rose-100'}`} />
               <span className="text-[8px] sm:text-[9px] font-bold tracking-wider uppercase whitespace-nowrap">
                 {t('dash_total_balance', currentLang).toUpperCase()}
               </span>

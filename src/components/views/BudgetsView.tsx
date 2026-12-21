@@ -5,7 +5,7 @@
 
 import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Trash2, AlertTriangle, Edit2, ChevronDown, Layers, Wallet as WalletIcon, ShieldCheck, ShieldAlert, PieChart, AlertCircle, ArrowUpRight, CheckCircle2, X, Receipt, Search } from 'lucide-react';
+import { Trash2, Edit2, ChevronDown, Layers, Wallet as WalletIcon, PieChart, AlertCircle, ArrowUpRight, CheckCircle2, X, Receipt, Search } from 'lucide-react';
 import { Budget, Category, Transaction, Wallet } from '../../types';
 import { IconRenderer } from '../IconRenderer';
 import { formatIDR } from '../../lib/formatters';
@@ -556,18 +556,15 @@ export const BudgetsView: React.FC<BudgetsViewProps> = ({
 
               {/* Status Badge */}
               {currStatus.status === 'red' ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 shrink-0">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 shrink-0">
                   <span>{currStatus.pctText} {isEn ? 'Over' : 'Melebihi'}</span>
                 </span>
               ) : currStatus.status === 'yellow' ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 shrink-0">
-                  <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 shrink-0">
                   <span>{currStatus.pctText} {isEn ? 'Used' : 'Terpakai'}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/40 shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/40 shrink-0">
                   <span>{currStatus.pctText} {isEn ? 'Used' : 'Terpakai'}</span>
                 </span>
               )}
