@@ -9,7 +9,7 @@ import {
   WifiOff, 
   Bot 
 } from 'lucide-react';
-import Swal from 'sweetalert2';
+import { showPillToast } from '../TopPillToast';
 import { UserSettings } from '../../types';
 import { getEffectiveThemeColor, getReadableAccentColor, getThemeContrastColor, getThemeSurfaceBorder, isLightThemeColor } from '../../lib/theme';
 import { BannerMotifOverlay } from '../BannerMotif';
@@ -69,10 +69,10 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!username || !password) {
-      Swal.fire({
+      showPillToast({
         title: 'Input Tidak Lengkap',
-        text: 'Harap isi Username dan Password terlebih dahulu.',
-        confirmButtonColor: readableAccent
+        message: 'Harap isi Username dan Password terlebih dahulu.',
+        type: 'warning',
       });
       return;
     }
@@ -85,11 +85,10 @@ export const AuthView = ({ onLogin, settings }: AuthViewProps) => {
   };
 
   const handleFeatureClick = (title: string, desc: string) => {
-    Swal.fire({
-      title: title,
-      text: desc,
-      confirmButtonColor: readableAccent,
-      confirmButtonText: 'Tutup'
+    showPillToast({
+      title,
+      message: desc,
+      type: 'info',
     });
   };
 

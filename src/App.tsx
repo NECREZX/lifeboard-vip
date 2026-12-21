@@ -89,6 +89,7 @@ import WalletCard from './components/WalletCard';
 import NotificationPanel from './components/NotificationPanel';
 import ProfileDropdown from './components/ProfileDropdown';
 import FormsModal from './components/FormsModal';
+import { TopPillToast, showPillToast } from './components/TopPillToast';
 import { TrendChart, CategoryPieChart, SourcePieChart } from './components/InteractiveCharts';
 
 import { formatIDR, formatNotificationDateTime } from './lib/formatters';
@@ -297,18 +298,11 @@ export default function App() {
     });
   };
 
-  const showAlert = (title: string, message: string) => {
-    const isDark = settings.isDarkMode;
-    Swal.fire({
-      title: title,
-      text: message,
-      confirmButtonText: 'Selesai',
-      confirmButtonColor: '#6366f1',
-      background: isDark ? '#1e293b' : '#ffffff',
-      color: isDark ? '#f8fafc' : '#1e293b',
-      customClass: {
-        popup: 'rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xl',
-      }
+  const showAlert = (title: string, message: string, type: 'success' | 'warning' | 'error' | 'info' = 'info') => {
+    showPillToast({
+      title,
+      message,
+      type,
     });
   };
 
@@ -656,7 +650,7 @@ export default function App() {
 
   const handleDeleteCategory = (id: string) => {
     if (categories.length <= 1) {
-      showAlert('Aksi Ditolak', 'Sistem harus memiliki minimal satu kategori!');
+      showAlert('Aksi Ditolak', 'Sistem harus memiliki minimal satu kategori!', 'error');
       return;
     }
     showConfirm(
@@ -710,7 +704,7 @@ export default function App() {
 
   const handleDeleteSource = (id: string) => {
     if (sources.length <= 1) {
-      showAlert('Aksi Ditolak', 'Sistem harus memiliki minimal satu sumber pendapatan!');
+      showAlert('Aksi Ditolak', 'Sistem harus memiliki minimal satu sumber pendapatan!', 'error');
       return;
     }
     showConfirm(
@@ -846,17 +840,11 @@ export default function App() {
     };
     setNotifications(prev => [newNotif, ...prev]);
 
-    // Standard SweetAlert without icon
-    Swal.fire({
-      title: title,
-      text: message,
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#6366f1',
-      background: settings.isDarkMode ? '#1e293b' : '#ffffff',
-      color: settings.isDarkMode ? '#f8fafc' : '#1e293b',
-      customClass: {
-        popup: 'rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xl',
-      }
+    // Modern top floating pill toast
+    showPillToast({
+      title,
+      message,
+      type,
     });
   };
 
@@ -938,14 +926,6 @@ export default function App() {
                 : `Peringatan: Pengeluaran untuk ${budgetLabel} telah melebihi batas anggaran Rp ${budgetLimit.toLocaleString('id-ID')}! (Tercatat: Rp ${totalExpensesForBudget.toLocaleString('id-ID')})`,
               'warning'
             );
-            setTimeout(() => {
-              showAlert(
-                settings.language === 'en' ? 'BUDGET ALERT!' : 'NOTIFIKASI PERINGATAN!',
-                settings.language === 'en'
-                  ? `Expenses for ${budgetLabel} have EXCEEDED this month's budget limit!\n\nLimit: Rp ${budgetLimit.toLocaleString('id-ID')}\nTotal Spent: Rp ${totalExpensesForBudget.toLocaleString('id-ID')}`
-                  : `Pengeluaran untuk ${budgetLabel} telah MELEBIHI batas anggaran bulan ini!\n\nBatas Anggaran: Rp ${budgetLimit.toLocaleString('id-ID')}\nTotal Pengeluaran: Rp ${totalExpensesForBudget.toLocaleString('id-ID')}`
-              );
-            }, 100);
           } else if (totalExpensesForBudget > budgetLimit * 0.8) {
             triggerNotification(
               settings.language === 'en' ? 'Budget Near Limit' : 'Anggaran Mendekati Limit',
@@ -1088,7 +1068,7 @@ export default function App() {
 
   const handleDeleteWallet = (id: string) => {
     if (wallets.length <= 1) {
-      showAlert('Aksi Ditolak', 'Sistem harus memiliki minimal satu dompet utama!');
+      showAlert('Aksi Ditolak', 'Sistem harus memiliki minimal satu dompet utama!', 'error');
       return;
     }
     showConfirm(
@@ -1140,13 +1120,13 @@ export default function App() {
 
     // Jika target tabungan sudah mencapai atau melebihi targetAmount, tidak dapat disetor lagi
     if (targetSaving.currentAmount >= targetSaving.targetAmount) {
-      showAlert('Target Tabungan Tercapai', `Target tabungan "${targetSaving.name}" sudah tercapai 100%. Anda tidak dapat menyetor saldo lagi ke tabungan ini.`);
+      showAlert('Target Tabungan Tercapai', `Target tabungan "${targetSaving.name}" sudah tercapai 100%. Anda tidak dapat menyetor saldo lagi ke tabungan ini.`, 'info');
       return;
     }
 
     const remainingNeeded = Math.max(0, targetSaving.targetAmount - targetSaving.currentAmount);
     if (amount > remainingNeeded) {
-      showAlert('Melebihi Sisa Target', `Sisa target yang dibutuhkan untuk "${targetSaving.name}" adalah ${formatIDR(remainingNeeded)}. Anda tidak dapat menyetor lebih dari sisa target.`);
+      showAlert('Melebihi Sisa Target', `Sisa target yang dibutuhkan untuk "${targetSaving.name}" adalah ${formatIDR(remainingNeeded)}. Anda tidak dapat menyetor lebih dari sisa target.`, 'warning');
       return;
     }
 
@@ -1175,18 +1155,12 @@ export default function App() {
 
     if (newCurrent >= targetSaving.targetAmount && targetSaving.currentAmount < targetSaving.targetAmount) {
       setTimeout(() => {
-        Swal.fire({
+        showPillToast({
           title: 'Target Tabungan Tercapai!',
-          text: `Selamat! Tabungan "${targetSaving.name}" telah berhasil mencapai target ${formatIDR(targetSaving.targetAmount)}!`,
-          confirmButtonText: 'Luar Biasa!',
-          confirmButtonColor: '#10b981',
-          background: settings.isDarkMode ? '#1e293b' : '#ffffff',
-          color: settings.isDarkMode ? '#f8fafc' : '#1e293b',
-          customClass: {
-            popup: 'rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xl',
-          }
+          message: `Selamat! Tabungan "${targetSaving.name}" telah mencapai target ${formatIDR(targetSaving.targetAmount)}!`,
+          type: 'success',
         });
-      }, 300);
+      }, 1800);
     }
   };
 
@@ -1197,7 +1171,7 @@ export default function App() {
     if (!targetSaving) return;
 
     if (amount > targetSaving.currentAmount) {
-      showAlert('Saldo Tabungan Tidak Cukup', `Saldo tabungan saat ini adalah ${formatIDR(targetSaving.currentAmount)}. Anda tidak dapat menarik lebih dari saldo tersimpan.`);
+      showAlert('Saldo Tabungan Tidak Cukup', `Saldo tabungan saat ini adalah ${formatIDR(targetSaving.currentAmount)}. Anda tidak dapat menarik lebih dari saldo tersimpan.`, 'warning');
       return;
     }
 
@@ -1245,7 +1219,8 @@ export default function App() {
       if (nextAmount > targetSaving.targetAmount) {
         showAlert(
           'Melebihi Target Tabungan',
-          `Jumlah total tabungan (${formatIDR(nextAmount)}) akan melebihi target (${formatIDR(targetSaving.targetAmount)}). Maksimal nominal yang diizinkan untuk transaksi setoran ini adalah ${formatIDR(targetSaving.targetAmount - baseWithoutOld)}.`
+          `Jumlah total tabungan (${formatIDR(nextAmount)}) akan melebihi target (${formatIDR(targetSaving.targetAmount)}). Maksimal nominal yang diizinkan untuk transaksi setoran ini adalah ${formatIDR(targetSaving.targetAmount - baseWithoutOld)}.`,
+          'warning'
         );
         return;
       }
@@ -1256,7 +1231,8 @@ export default function App() {
       if (amount > baseWithoutOld) {
         showAlert(
           'Saldo Tabungan Tidak Cukup',
-          `Saldo tabungan yang tersedia untuk ditarik pada transaksi ini adalah maksimal ${formatIDR(baseWithoutOld)}.`
+          `Saldo tabungan yang tersedia untuk ditarik pada transaksi ini adalah maksimal ${formatIDR(baseWithoutOld)}.`,
+          'warning'
         );
         return;
       }
@@ -1384,8 +1360,7 @@ export default function App() {
               themeColor: 'indigo',
               isDarkMode: false
             });
-            triggerNotification('Reset Sistem Selesai', 'Seluruh database telah dikembalikan ke kondisi awal.', 'warning');
-            showAlert('Sistem Berhasil Direset', 'Seluruh data di sistem Anda telah berhasil dihapus!');
+            triggerNotification('Sistem Berhasil Direset', 'Seluruh data di sistem Anda telah berhasil dihapus.', 'warning');
           },
           'danger'
         );
@@ -1418,11 +1393,7 @@ export default function App() {
     link.download = `Lifeboard_Cadangan_Data_${new Date().toISOString().split('T')[0]}.json`;
     link.click();
 
-    triggerNotification('Cadangan Berhasil Dibuat', 'Seluruh data keuangan dan catatan berhasil disimpan ke file cadangan.', 'success');
-    showAlert(
-      '💾 Cadangan Berhasil Diunduh!',
-      'File cadangan (.json) telah tersimpan di HP Anda.\n\nFile ini menyimpan 100% data Anda: saldo dompet, transaksi, tabungan, anggaran bulanan, dan catatan. Anda bisa memulihkannya kapan saja dengan tombol "Pulihkan Data".'
-    );
+    triggerNotification('Cadangan Berhasil Diunduh!', 'File cadangan (.json) telah tersimpan di perangkat Anda.', 'success');
   };
 
   const handleRestoreBackupJSON = (file: File) => {
@@ -1433,7 +1404,7 @@ export default function App() {
         const data = JSON.parse(content);
 
         if (!data || (!data.wallets && !data.transactions)) {
-          showAlert('Format File Tidak Valid', 'File yang Anda pilih bukan file cadangan Lifeboard yang sah.');
+          showAlert('Format File Tidak Valid', 'File yang Anda pilih bukan file cadangan Lifeboard yang sah.', 'error');
           return;
         }
 
@@ -1453,13 +1424,12 @@ export default function App() {
             if (data.settings) setSettings(data.settings);
             if (data.profile) setProfile(data.profile);
 
-            triggerNotification('Pemulihan Sukses', 'Semua data telah berhasil dipulihkan 100%!', 'success');
-            showAlert('🎉 Pemulihan Selesai!', 'Seluruh transaksi, dompet, tabungan, dan anggaran telah kembali lengkap.');
+            triggerNotification('Pemulihan Selesai!', 'Seluruh transaksi, dompet, tabungan, dan anggaran telah berhasil dipulihkan.', 'success');
           },
           'warning'
         );
       } catch (err) {
-        showAlert('Gagal Membaca File', 'Terjadi kesalahan saat membaca file JSON cadangan.');
+        showAlert('Gagal Membaca File', 'Terjadi kesalahan saat membaca file JSON cadangan.', 'error');
       }
     };
     reader.readAsText(file);
@@ -2172,10 +2142,11 @@ export default function App() {
     link.download = `Lifeboard_Laporan_Cetak_${new Date().toISOString().split('T')[0]}.html`;
     link.click();
     
-    // Show instruction popup inside app for perfect clarity!
+    // Show instruction toast cleanly!
     showAlert(
-      '📂 Unduhan Laporan Sukses!',
-      'File HTML Laporan yang siap dicetak telah berhasil diunduh.\n\nLangkah mudah:\n1. Buka file hasil unduhan tersebut di browser Anda.\n2. Dialog print/PDF otomatis akan langsung muncul!\n3. Simpan sebagai PDF berkualitas tinggi tanpa terpotong menu editor.'
+      'Unduhan Laporan Sukses!',
+      'File HTML Laporan siap dicetak telah diunduh. Buka file di browser Anda untuk mencetak atau menyimpan ke PDF.',
+      'success'
     );
   };
 
@@ -2399,11 +2370,21 @@ export default function App() {
   }, [transactions, txTypeFilter, txWalletFilter, txCategoryFilter, txSearch, txDateFilter, txMonthFilter, txYearFilter]);
 
   if (appState === 'splash') {
-    return <SplashView onFinish={() => setAppState('auth')} settings={settings} />;
+    return (
+      <>
+        <TopPillToast isDarkMode={settings.isDarkMode} />
+        <SplashView onFinish={() => setAppState('auth')} settings={settings} />
+      </>
+    );
   }
 
   if (appState === 'auth') {
-    return <AuthView onLogin={() => setAppState('main')} settings={settings} />;
+    return (
+      <>
+        <TopPillToast isDarkMode={settings.isDarkMode} />
+        <AuthView onLogin={() => setAppState('main')} settings={settings} />
+      </>
+    );
   }
 
   const rawThemeColor = getEffectiveThemeColor(settings);
@@ -2435,6 +2416,7 @@ export default function App() {
 
   return (
     <div className={`min-h-[100dvh] pb-0 overflow-x-hidden w-full max-w-full ${getThemeFontClass()} ${getThemeBackground()} selection:bg-indigo-100 relative`}>
+      <TopPillToast isDarkMode={settings.isDarkMode} />
       {/* 1. FIXED TOP BAR - Menyatu dengan status bar HP & tema warna */}
       <header 
         className={`fixed -top-1 inset-x-0 w-full z-30 no-print border-none select-none ${

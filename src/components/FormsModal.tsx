@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Wallet as WalletIcon, FolderPlus, Coins, Plus, Calendar, Bookmark, Landmark, Sparkles, Check, CheckSquare, Square, Layers, CheckCircle2 } from 'lucide-react';
-import Swal from 'sweetalert2';
+import { showPillToast } from './TopPillToast';
 import { Wallet, Category, IncomeSource } from '../types';
 import { formatIDR, getLocalDateString, getLocalMonthString } from '../lib/formatters';
 import { IconRenderer } from './IconRenderer';
@@ -355,13 +355,10 @@ export default function FormsModal({
   };
 
   const showError = (msg: string) => {
-    Swal.fire({
+    showPillToast({
       title: 'Validasi Gagal',
-      text: msg,
-      confirmButtonText: 'OK',
-      confirmButtonColor: '#ef4444',
-      background: document.documentElement.classList.contains('dark') ? '#0f172a' : '#ffffff',
-      color: document.documentElement.classList.contains('dark') ? '#f8fafc' : '#1e293b'
+      message: msg,
+      type: 'error',
     });
   };
 
