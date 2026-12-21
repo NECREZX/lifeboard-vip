@@ -430,8 +430,8 @@ export default function App() {
     }
 
     // Apply font
-    const effectiveFontStyle = (settings.fontStyle === 'iceberg' || settings.fontStyle === 'pixel' || settings.fontStyle === 'slabo' || settings.fontStyle === 'rye' || settings.fontStyle === 'pompiere' || settings.fontStyle === 'flamenco' || settings.fontStyle === 'playwrite')
-      ? 'playwrite'
+    const effectiveFontStyle = (settings.fontStyle === 'iceberg' || settings.fontStyle === 'pixel' || settings.fontStyle === 'slabo' || settings.fontStyle === 'rye' || settings.fontStyle === 'pompiere' || settings.fontStyle === 'flamenco' || settings.fontStyle === 'playwrite' || settings.fontStyle === 'manrope')
+      ? 'manrope'
       : (settings.fontStyle === 'badscript' || settings.fontStyle === 'neobrutalism' || settings.fontStyle === 'architect' || settings.fontStyle === 'petit')
       ? 'petit'
       : settings.fontStyle;
@@ -451,7 +451,7 @@ export default function App() {
         break;
       case 'grotesk': fontFamilyStr = "'DM Sans', sans-serif"; break;
       case 'petit': fontFamilyStr = "'Petit Formal Script', cursive"; break;
-      case 'playwrite': fontFamilyStr = "'Playwrite DE Grund', cursive"; break;
+      case 'manrope': fontFamilyStr = "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"; break;
       case 'mono': fontFamilyStr = "'JetBrains Mono', monospace"; break;
       default: fontFamilyStr = "'Instagram Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"; break;
     }
@@ -462,11 +462,7 @@ export default function App() {
     document.documentElement.style.setProperty('--font-numeric', fontFamilyStr);
     document.documentElement.setAttribute('data-font-style', effectiveFontStyle);
     document.body.setAttribute('data-font-style', effectiveFontStyle);
-    if (effectiveFontStyle === 'playwrite') {
-      document.body.style.fontWeight = '300';
-    } else {
-      document.body.style.fontWeight = '';
-    }
+    document.body.style.fontWeight = '';
 
     // Apply accent color CSS variables
     document.documentElement.style.setProperty('--app-accent', effectiveThemeColor);
@@ -2466,7 +2462,7 @@ export default function App() {
             </button>
           )}
           <h1 
-            className="text-xl sm:text-2xl font-black tracking-tight leading-none drop-shadow-xs text-center truncate px-12 pointer-events-none"
+            className="text-xl sm:text-2xl font-black tracking-tight leading-normal py-1 drop-shadow-xs text-center truncate px-12 pointer-events-none"
             style={{ color: effectiveContrastColor }}
           >
             {activeTab === 'dashboard' && t('nav_dashboard', settings.language || 'id')}
@@ -3214,7 +3210,7 @@ export default function App() {
                 <span className="text-[10px] font-extrabold text-slate-400 dark:text-slate-500 block mb-2 uppercase tracking-widest">2. Tipografi Utama</span>
                 <div className="relative">
                   <select 
-                    value={(settings.fontStyle === 'instagram' || settings.fontStyle === 'sans' || settings.fontStyle === 'jakarta' || settings.fontStyle === 'sfpro') ? 'instagram' : settings.fontStyle === 'ios' ? 'spotify' : (settings.fontStyle === 'iceberg' || settings.fontStyle === 'pixel' || settings.fontStyle === 'slabo' || settings.fontStyle === 'rye' || settings.fontStyle === 'pompiere' || settings.fontStyle === 'flamenco') ? 'playwrite' : (settings.fontStyle === 'badscript' || settings.fontStyle === 'neobrutalism' || settings.fontStyle === 'architect') ? 'petit' : settings.fontStyle}
+                    value={(settings.fontStyle === 'instagram' || settings.fontStyle === 'sans' || settings.fontStyle === 'jakarta' || settings.fontStyle === 'sfpro') ? 'instagram' : settings.fontStyle === 'ios' ? 'spotify' : (settings.fontStyle === 'iceberg' || settings.fontStyle === 'pixel' || settings.fontStyle === 'slabo' || settings.fontStyle === 'rye' || settings.fontStyle === 'pompiere' || settings.fontStyle === 'flamenco' || settings.fontStyle === 'playwrite' || settings.fontStyle === 'manrope') ? 'manrope' : (settings.fontStyle === 'badscript' || settings.fontStyle === 'neobrutalism' || settings.fontStyle === 'architect') ? 'petit' : settings.fontStyle}
                     onChange={(e) => setSettings({ ...settings, fontStyle: e.target.value as FontStyle })}
                     className="w-full p-3 pr-10 appearance-none rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-slate-400 dark:focus:border-slate-600 transition cursor-pointer"
                   >
@@ -3222,7 +3218,7 @@ export default function App() {
                     <option value="spotify">Font B</option>
                     <option value="grotesk">Font C</option>
                     <option value="petit">Font D</option>
-                    <option value="playwrite">Font E</option>
+                    <option value="manrope">Font E</option>
                   </select>
                   <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
                     <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>

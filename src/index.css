@@ -112,58 +112,29 @@
   }
 }
 
-.playwrite-de-grund-regular,
-.playwrite-de-grund-300 {
-  font-family: "Playwrite DE Grund", cursive;
-  font-optical-sizing: auto;
-  font-weight: 300;
-  font-style: normal;
+/* Manrope (Font E) App Font Styling */
+[data-font-style="manrope"],
+[data-font-style="playwrite"] {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Penyesuaian proporsional Playwrite DE Grund agar seimbang, proporsional, dan nyaman dibaca */
-html[data-font-style="playwrite"] {
-  font-size: 93%; /* Penyesuaian proporsional halus ~7% agar seimbang dengan font standar */
-}
-
-[data-font-style="playwrite"] body {
-  font-size: 0.9375rem; /* ~15px, pas dan nyaman dibaca */
-  line-height: 1.6;
-}
-
-[data-font-style="playwrite"] * {
-  font-weight: 300;
-  letter-spacing: -0.005em;
-}
-
+[data-font-style="manrope"] h1,
+[data-font-style="manrope"] h2,
+[data-font-style="manrope"] h3,
+[data-font-style="manrope"] h4,
+[data-font-style="manrope"] h5,
+[data-font-style="manrope"] h6,
 [data-font-style="playwrite"] h1,
 [data-font-style="playwrite"] h2,
 [data-font-style="playwrite"] h3,
 [data-font-style="playwrite"] h4,
 [data-font-style="playwrite"] h5,
 [data-font-style="playwrite"] h6 {
-  line-height: 1.55 !important;
-  margin-bottom: 0.25rem !important;
-  padding-bottom: 0.15rem;
-}
-
-/* Hindari pemotongan descender huruf (g, j, p, q, y) pada elemen berkarakter Playwrite */
-[data-font-style="playwrite"] nav,
-[data-font-style="playwrite"] [aria-label="Breadcrumb"],
-[data-font-style="playwrite"] [aria-label="Breadcrumb"] span,
-[data-font-style="playwrite"] [aria-label="Breadcrumb"] button {
-  line-height: 1.6 !important;
-  overflow: visible !important;
-}
-
-[data-font-style="playwrite"] .truncate {
-  padding-bottom: 0.15rem;
-  margin-bottom: -0.15rem;
-}
-
-[data-font-style="playwrite"] .font-black,
-[data-font-style="playwrite"] .font-extrabold,
-[data-font-style="playwrite"] .font-bold {
-  font-weight: 400 !important;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  letter-spacing: -0.025em;
 }
 
 /* Font Angka Nominal Menyesuaikan Font Yang Sedang Digunakan (Dinamis, Tidak Hardcode) */

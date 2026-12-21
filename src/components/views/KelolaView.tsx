@@ -1822,7 +1822,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
             </span>
             <div className="relative">
               <select 
-                value={(settings.fontStyle === 'instagram' || settings.fontStyle === 'sans' || settings.fontStyle === 'jakarta' || settings.fontStyle === 'sfpro') ? 'instagram' : settings.fontStyle === 'ios' ? 'spotify' : (settings.fontStyle === 'iceberg' || settings.fontStyle === 'pixel' || settings.fontStyle === 'slabo' || settings.fontStyle === 'rye' || settings.fontStyle === 'pompiere' || settings.fontStyle === 'flamenco') ? 'playwrite' : (settings.fontStyle === 'badscript' || settings.fontStyle === 'neobrutalism' || settings.fontStyle === 'architect') ? 'petit' : settings.fontStyle}
+                value={(settings.fontStyle === 'instagram' || settings.fontStyle === 'sans' || settings.fontStyle === 'jakarta' || settings.fontStyle === 'sfpro') ? 'instagram' : settings.fontStyle === 'ios' ? 'spotify' : (settings.fontStyle === 'iceberg' || settings.fontStyle === 'pixel' || settings.fontStyle === 'slabo' || settings.fontStyle === 'rye' || settings.fontStyle === 'pompiere' || settings.fontStyle === 'flamenco' || settings.fontStyle === 'playwrite' || settings.fontStyle === 'manrope') ? 'manrope' : (settings.fontStyle === 'badscript' || settings.fontStyle === 'neobrutalism' || settings.fontStyle === 'architect') ? 'petit' : settings.fontStyle}
                 onChange={(e) => setSettings && setSettings({ ...settings, fontStyle: e.target.value as FontStyle })}
                 className="w-full p-3 pr-10 appearance-none rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
               >
@@ -1830,7 +1830,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
                 <option value="spotify">Font B</option>
                 <option value="grotesk">Font C</option>
                 <option value="petit">Font D</option>
-                <option value="playwrite">Font E</option>
+                <option value="manrope">Font E</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
                 <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
