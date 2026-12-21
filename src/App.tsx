@@ -955,14 +955,9 @@ export default function App() {
   };
 
   const handleUpdateTransaction = (id: string, data: any) => {
-    setTransactions(prev => {
-      const updated = prev.map(t => t.id === id ? { ...t, ...data } : t);
-      // Run budget limit check with the updated list to avoid stale state
-      setTimeout(() => {
-        checkBudgetLimit(data, id, updated);
-      }, 50);
-      return updated;
-    });
+    const updated = transactions.map(t => t.id === id ? { ...t, ...data } : t);
+    setTransactions(updated);
+    checkBudgetLimit(data, id, updated);
     triggerNotification('Transaksi Diperbarui', 'Perubahan transaksi berhasil disimpan.', 'success');
   };
 
@@ -1004,6 +999,11 @@ export default function App() {
     };
     setTransactions(prev => [newTx, ...prev]);
     
+    // Warn budget limits first so warning appears before success toast
+    if (data.type === 'pengeluaran') {
+      checkBudgetLimit(data);
+    }
+
     let title = 'Pengeluaran Baru';
     if (data.type === 'pemasukan') title = 'Pemasukan Baru';
     else if (data.type === 'transfer') title = 'Transfer Saldo Berhasil';
@@ -1013,11 +1013,6 @@ export default function App() {
       `${data.description} sebesar ${formatIDR(data.amount)} berhasil dicatat.`,
       'success'
     );
-
-    // Warn budget limits after recording expense so warning toast stacks cleanly on top
-    if (data.type === 'pengeluaran') {
-      checkBudgetLimit(data);
-    }
 
     setActiveTab('transaksi');
     window.scrollTo(0, 0);
