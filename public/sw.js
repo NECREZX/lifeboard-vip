@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-const CACHE_NAME = 'fin-act-pwa-v19';
+const CACHE_NAME = 'fin-act-pwa-v20';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -15,13 +15,21 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch((err) => {
+      return cache.addAll(
+        ASSETS_TO_CACHE.map((url) => new Request(url, { cache: 'no-store' }))
+      ).catch((err) => {
         console.warn('Pre-cache notice: resources will be cached on first load.', err);
       });
     })
   );
   // Force active service worker immediately
   self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -34,12 +42,11 @@ self.addEventListener('activate', (event) => {
           }
         })
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Network-first falling back to cache strategy
+// Network-first falling back to cache strategy (always bypass HTTP cache for HTML/navigation)
 self.addEventListener('fetch', (event) => {
   // Only handle HTTP/HTTPS requests
   if (!event.request.url.startsWith('http')) return;
@@ -62,8 +69,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const isNavigationOrHtml =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html');
+
+  const networkRequest = isNavigationOrHtml
+    ? new Request(event.request.url, { cache: 'no-store', credentials: 'same-origin' })
+    : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(networkRequest)
       .then((response) => {
         // Only cache valid basic or cors responses
         if (response && response.status === 200 && (response.type === 'basic' || response.type === 'cors')) {

@@ -150,20 +150,6 @@
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' })
-            .then((reg) => {
-              // Cek pembaruan berkala secara aman tanpa memicu unhandled rejection
-              if (reg && typeof reg.update === 'function') {
-                reg.update().catch(() => {
-                  // Mengabaikan error sementara saat reload jaringan dev
-                });
-              }
-            })
-            .catch((err) => {
-              console.warn('PWA Service Worker tidak dapat didaftarkan:', err);
-            });
-
-          // Otomatis refresh jika ada service worker controller baru yang aktif
           let refreshing = false;
           navigator.serviceWorker.addEventListener('controllerchange', () => {
             if (!refreshing) {
@@ -171,6 +157,41 @@
               window.location.reload();
             }
           });
+
+          navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .then((reg) => {
+              if (!reg) return;
+
+              if (reg.waiting) {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              }
+
+              reg.addEventListener('updatefound', () => {
+                const newWorker = reg.installing;
+                if (!newWorker) return;
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                  }
+                });
+              });
+
+              const checkForUpdate = () => {
+                if (typeof reg.update === 'function') {
+                  reg.update().catch(() => {});
+                }
+              };
+
+              checkForUpdate();
+              document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                  checkForUpdate();
+                }
+              });
+            })
+            .catch((err) => {
+              console.warn('PWA Service Worker tidak dapat didaftarkan:', err);
+            });
         });
       }
     </script>
