@@ -292,6 +292,12 @@ export default function App() {
       cancelButtonColor: '#94a3b8',
       background: isDark ? '#1e293b' : '#ffffff',
       color: isDark ? '#f8fafc' : '#1e293b',
+      showClass: {
+        popup: 'lifeboard-swal-show',
+      },
+      hideClass: {
+        popup: 'lifeboard-swal-hide',
+      },
       customClass: {
         popup: 'rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xl',
       }

@@ -33,39 +33,29 @@ export const TopPillToast: React.FC<TopPillToastProps> = ({ isDarkMode }) => {
   const activeShownAtRef = useRef<number>(0);
   const queueRef = useRef<ActiveToast[]>([]);
   const timerRef = useRef<number | null>(null);
-  const gapTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
 
-  const clearTimers = () => {
+  const clearTimer = () => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    if (gapTimerRef.current !== null) {
-      window.clearTimeout(gapTimerRef.current);
-      gapTimerRef.current = null;
+  };
+
+  const clearRaf = () => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
   };
 
   const scheduleDismiss = (toast: ActiveToast, delayMs: number) => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-    }
+    clearTimer();
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       if (activeToastRef.current?.id !== toast.id) return;
-
       activeToastRef.current = null;
       setActiveToast(null);
-
-      if (queueRef.current.length > 0) {
-        gapTimerRef.current = window.setTimeout(() => {
-          gapTimerRef.current = null;
-          const next = queueRef.current.shift();
-          if (next) {
-            presentToast(next);
-          }
-        }, 180);
-      }
     }, delayMs);
   };
 
@@ -76,13 +66,21 @@ export const TopPillToast: React.FC<TopPillToastProps> = ({ isDarkMode }) => {
 
     const hasQueued = queueRef.current.length > 0;
     const defaultDuration = hasQueued
-      ? 2200
+      ? 2300
       : toast.message && toast.message.length > 95
-      ? 4800
-      : 3500;
+      ? 4600
+      : 3400;
     const duration = toast.duration ?? defaultDuration;
 
     scheduleDismiss(toast, duration);
+  };
+
+  const handleExitComplete = () => {
+    if (activeToastRef.current) return;
+    const next = queueRef.current.shift();
+    if (next) {
+      presentToast(next);
+    }
   };
 
   useEffect(() => {
@@ -99,14 +97,24 @@ export const TopPillToast: React.FC<TopPillToastProps> = ({ isDarkMode }) => {
         duration: detail.duration,
       };
 
-      if (!activeToastRef.current && gapTimerRef.current === null) {
-        presentToast(nextToast);
+      if (!activeToastRef.current && queueRef.current.length === 0) {
+        queueRef.current.push(nextToast);
+        // Defer 2 animation frames so heavy route/tab mounts finish before starting slide-in
+        clearRaf();
+        rafRef.current = window.requestAnimationFrame(() => {
+          rafRef.current = window.requestAnimationFrame(() => {
+            rafRef.current = null;
+            if (!activeToastRef.current) {
+              const first = queueRef.current.shift();
+              if (first) presentToast(first);
+            }
+          });
+        });
       } else {
         queueRef.current.push(nextToast);
-        // Shorten current toast slightly if it was going to linger long while others wait
         if (activeToastRef.current) {
           const elapsed = Date.now() - activeShownAtRef.current;
-          const remainingCap = Math.max(400, 1800 - elapsed);
+          const remainingCap = Math.max(450, 2000 - elapsed);
           scheduleDismiss(activeToastRef.current, remainingCap);
         }
       }
@@ -115,29 +123,16 @@ export const TopPillToast: React.FC<TopPillToastProps> = ({ isDarkMode }) => {
     window.addEventListener(PILL_TOAST_EVENT, handleEvent);
     return () => {
       window.removeEventListener(PILL_TOAST_EVENT, handleEvent);
-      clearTimers();
+      clearTimer();
+      clearRaf();
     };
   }, []);
 
   const dismissNow = () => {
-    const current = activeToastRef.current;
-    if (!current) return;
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
+    if (!activeToastRef.current) return;
+    clearTimer();
     activeToastRef.current = null;
     setActiveToast(null);
-
-    if (queueRef.current.length > 0) {
-      gapTimerRef.current = window.setTimeout(() => {
-        gapTimerRef.current = null;
-        const next = queueRef.current.shift();
-        if (next) {
-          presentToast(next);
-        }
-      }, 160);
-    }
   };
 
   const getVisuals = (type: PillToastType) => {
@@ -179,22 +174,42 @@ export const TopPillToast: React.FC<TopPillToastProps> = ({ isDarkMode }) => {
       aria-live="polite"
       aria-atomic="true"
     >
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
         {activeToast && visuals && (
           <motion.div
             key={activeToast.id}
-            initial={{ opacity: 0, y: -28, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -22, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 440, damping: 32, mass: 0.85 }}
+            initial={{ opacity: 0, y: -36, scale: 0.94 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              transition: {
+                duration: 0.36,
+                ease: [0.16, 1, 0.3, 1],
+              },
+            }}
+            exit={{
+              opacity: 0,
+              y: -26,
+              scale: 0.96,
+              transition: {
+                duration: 0.22,
+                ease: [0.4, 0, 1, 1],
+              },
+            }}
+            whileTap={{ scale: 0.98 }}
             onClick={dismissNow}
             role="status"
+            style={{
+              willChange: 'transform, opacity',
+              transform: 'translateZ(0)',
+            }}
             className={`pointer-events-auto cursor-pointer select-none max-w-[calc(100vw-24px)] sm:max-w-md w-auto min-w-[240px] flex items-center gap-2.5 pl-2.5 pr-4 py-2 ${
               isCompact ? 'rounded-full' : 'rounded-[26px]'
-            } border transition-colors ${
+            } border ${
               isDarkMode
-                ? 'bg-[#1e1e20] text-slate-100 border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.55)]'
-                : 'bg-white text-slate-900 border-slate-200/90 shadow-[0_10px_30px_rgba(15,23,42,0.16)]'
+                ? 'bg-[#1e1e20] text-slate-100 border-white/15 shadow-[0_10px_28px_rgba(0,0,0,0.48)]'
+                : 'bg-white text-slate-900 border-slate-200/90 shadow-[0_8px_24px_rgba(15,23,42,0.14)]'
             }`}
           >
             <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${visuals.badgeClass}`}>

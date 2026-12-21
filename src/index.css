@@ -763,5 +763,38 @@ html[data-ui-style="clay"][data-card-radius="extra"] [class*="clay-pill-"] {
   }
 }
 
+@keyframes lifeboard-swal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lifeboard-swal-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+}
+
+.lifeboard-swal-show {
+  animation: lifeboard-swal-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  will-change: transform, opacity;
+}
+
+.lifeboard-swal-hide {
+  animation: lifeboard-swal-out 0.16s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  will-change: transform, opacity;
+}
+
+
 
 
