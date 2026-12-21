@@ -15,13 +15,22 @@ export function DashboardNavIcon({ className = "w-5 h-5" }: { className?: string
 
 export function TransaksiIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      viewBox="0 -960 960 960" 
-      fill="currentColor" 
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.1}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
     >
-      <path d="M240-80q-50 0-85-35t-35-85v-120h120v-560l60 60 60-60 60 60 60-60 60 60 60-60 60 60 60-60 60 60 60-60v680q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-560H320v440h360v120q0 17 11.5 28.5T720-160ZM360-600v-80h240v80H360Zm0 120v-80h240v80H360Zm320-120q-17 0-28.5-11.5T640-640q0-17 11.5-28.5T680-680q17 0 28.5 11.5T720-640q0 17-11.5 28.5T680-600Zm0 120q-17 0-28.5-11.5T640-520q0-17 11.5-28.5T680-560q17 0 28.5 11.5T720-520q0 17-11.5 28.5T680-480ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm-40 0v-80 80Z"/>
+      <path d="M4.2 4.2H19.8A2.2 2.2 0 0 1 22 6.4V9.3A2.7 2.7 0 0 0 22 14.7V17.6A2.2 2.2 0 0 1 19.8 19.8H4.2A2.2 2.2 0 0 1 2 17.6V14.7A2.7 2.7 0 0 0 2 9.3V6.4A2.2 2.2 0 0 1 4.2 4.2Z" />
+      <path
+        d="M12 7.75L13.12 10.74L16.31 10.87L13.81 12.84L14.67 15.92L12 14.15L9.33 15.92L10.19 12.84L7.69 10.87L10.88 10.74Z"
+        fill="currentColor"
+        stroke="none"
+      />
     </svg>
   );
 }

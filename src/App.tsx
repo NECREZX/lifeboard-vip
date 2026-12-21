@@ -2424,9 +2424,6 @@ export default function App() {
       if (isLifeboardDetailActive) return () => setLifeboardBackTrigger((prev) => prev + 1);
       return () => setActiveTab('dashboard');
     }
-    if (activeTab === 'notifikasi') {
-      return () => setActiveTab('dashboard');
-    }
     if (activeTab === 'tambah_data') {
       return () => {
         setActiveTab(prevTabBeforeAdd || 'dashboard');
