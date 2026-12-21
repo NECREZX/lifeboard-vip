@@ -130,7 +130,6 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
     const d = new Date(wibInfo.year, wibInfo.month - 2, 1);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   });
-  const historyTouchStartX = useRef<number | null>(null);
 
   const stepMonthStr = (mStr: string, delta: number): string => {
     const [yStr, moStr] = mStr.split('-');
@@ -523,30 +522,12 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                 </button>
               </div>
 
-              {/* 1 Card Besar Klikable untuk Membuka Insight Bulan Terpilih (Mendukung Swipe Kiri/Kanan) */}
-              <button
-                type="button"
-                onClick={() => loadInsightForMonth(historyMonthStr, true)}
-                onTouchStart={(e) => {
-                  historyTouchStartX.current = e.touches[0]?.clientX ?? null;
-                }}
-                onTouchEnd={(e) => {
-                  if (historyTouchStartX.current === null) return;
-                  const endX = e.changedTouches[0]?.clientX ?? historyTouchStartX.current;
-                  const deltaX = endX - historyTouchStartX.current;
-                  historyTouchStartX.current = null;
-                  if (Math.abs(deltaX) > 45) {
-                    if (deltaX > 0) {
-                      handleHistoryPrevMonth();
-                    } else if (canGoNextHistory) {
-                      handleHistoryNextMonth();
-                    }
-                  }
-                }}
-                className={`w-full text-left p-5 ${cardRadiusClass} transition-all active:scale-[0.985] cursor-pointer select-none flex flex-col gap-4 border ${
+              {/* 1 Card Besar Ringkasan Bulan Terpilih */}
+              <div
+                className={`w-full text-left p-5 ${cardRadiusClass} select-none flex flex-col gap-4 border ${
                   isClay
                     ? 'clay-card'
-                    : 'bg-white dark:bg-slate-900 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 shadow-sm'
                 }`}
                 style={
                   isClay
@@ -626,17 +607,19 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                 </div>
 
                 {/* Button CTA Tanpa Icon */}
-                <div
-                  className={`w-full py-2.5 px-4 ${smallRadiusClass} font-bold text-xs sm:text-sm text-center shadow-xs`}
+                <button
+                  type="button"
+                  onClick={() => loadInsightForMonth(historyMonthStr, true)}
+                  className={`w-full py-2.5 px-4 ${smallRadiusClass} font-bold text-xs sm:text-sm text-center shadow-xs cursor-pointer transition active:scale-[0.985]`}
                   style={{
                     backgroundColor: activeThemeColor,
                     color: contrastColor,
                     border: surfaceBorder,
                   }}
                 >
-                  Lihat Insight {historyCardSummary.monthLabel}
-                </div>
-              </button>
+                  Lihat Insight
+                </button>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col items-center w-full space-y-4 pb-8">
