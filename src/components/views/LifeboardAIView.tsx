@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Bot,
   X,
@@ -15,6 +14,7 @@ import {
   CheckCircle2,
   Calendar,
   Award,
+  ChevronLeft,
   ChevronRight,
   DollarSign,
   Sliders,
@@ -116,33 +116,42 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
 
 
 
-  // Collect all past months with real user data
-  const availablePastMonths = useMemo(() => {
-    const monthSet = new Set<string>();
-    transactions.forEach((t) => {
-      if (t.date && t.date.length >= 7) {
-        monthSet.add(t.date.substring(0, 7));
-      }
+
+  // Max selectable past month (month right before currentMonthStr)
+  const maxHistoryMonthStr = useMemo(() => {
+    const d = new Date(wibInfo.year, wibInfo.month - 2, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }, [wibInfo.year, wibInfo.month]);
+
+  // Subview history state & Period Pill state
+  const [isHistoryViewOpen, setIsHistoryViewOpen] = useState(false);
+  const [openedFromHistory, setOpenedFromHistory] = useState(false);
+  const [historyMonthStr, setHistoryMonthStr] = useState<string>(() => {
+    const d = new Date(wibInfo.year, wibInfo.month - 2, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const historyTouchStartX = useRef<number | null>(null);
+
+  const stepMonthStr = (mStr: string, delta: number): string => {
+    const [yStr, moStr] = mStr.split('-');
+    const y = parseInt(yStr, 10) || wibInfo.year;
+    const m = parseInt(moStr, 10) || wibInfo.month;
+    const d = new Date(y, m - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  };
+
+  const handleHistoryPrevMonth = () => {
+    setHistoryMonthStr((prev) => stepMonthStr(prev, -1));
+  };
+
+  const handleHistoryNextMonth = () => {
+    setHistoryMonthStr((prev) => {
+      const next = stepMonthStr(prev, 1);
+      return next <= maxHistoryMonthStr ? next : prev;
     });
-    budgets.forEach((b) => {
-      if (b.month) monthSet.add(b.month);
-    });
+  };
 
-    // Also include previous months
-    const d1 = new Date(wibInfo.year, wibInfo.month - 2, 1);
-    const m1 = `${d1.getFullYear()}-${String(d1.getMonth() + 1).padStart(2, '0')}`;
-    const d2 = new Date(wibInfo.year, wibInfo.month - 3, 1);
-    const m2 = `${d2.getFullYear()}-${String(d2.getMonth() + 1).padStart(2, '0')}`;
-    monthSet.add(m1);
-    monthSet.add(m2);
-
-    return Array.from(monthSet)
-      .filter((m) => m <= currentMonthStr)
-      .sort((a, b) => b.localeCompare(a));
-  }, [transactions, budgets, currentMonthStr, wibInfo]);
-
-  // Modal history state
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+  const canGoNextHistory = historyMonthStr < maxHistoryMonthStr;
 
   // Selected month and insight data
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
@@ -150,19 +159,31 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
 
-  // Sync detail view state to parent header back button
+  // Sync detail/history subview state to parent header back button
   useEffect(() => {
-    onDetailActiveChange?.(Boolean(selectedMonth));
+    onDetailActiveChange?.(Boolean(selectedMonth) || isHistoryViewOpen);
     return () => {
       onDetailActiveChange?.(false);
     };
-  }, [selectedMonth, onDetailActiveChange]);
+  }, [selectedMonth, isHistoryViewOpen, onDetailActiveChange]);
 
-  // Reset selected month when header back button is triggered while viewing detail
+  const navStateRef = useRef({ selectedMonth, openedFromHistory, isHistoryViewOpen });
+  navStateRef.current = { selectedMonth, openedFromHistory, isHistoryViewOpen };
+
+  // Navigate back seamlessly when header back button is triggered
   useEffect(() => {
     if (backTrigger > 0) {
-      setSelectedMonth(null);
-      setInsightData(null);
+      const { selectedMonth: sm, openedFromHistory: ofh, isHistoryViewOpen: hvo } = navStateRef.current;
+      if (sm) {
+        setSelectedMonth(null);
+        setInsightData(null);
+        if (ofh) {
+          setIsHistoryViewOpen(true);
+          setOpenedFromHistory(false);
+        }
+      } else if (hvo) {
+        setIsHistoryViewOpen(false);
+      }
     }
   }, [backTrigger]);
 
@@ -233,9 +254,10 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
   };
 
   // Buka insight bulan tertentu
-  const loadInsightForMonth = async (mStr: string) => {
+  const loadInsightForMonth = async (mStr: string, fromHistory = false) => {
+    setOpenedFromHistory(fromHistory);
     setSelectedMonth(mStr);
-    setIsHistoryModalOpen(false);
+    setIsHistoryViewOpen(false);
     setIsLoading(true);
 
     const freshData = await calculateInsight(mStr);
@@ -344,13 +366,36 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
     sources
   ]);
 
-  // Past months list (excluding current month)
-  const pastMonthsList = availablePastMonths.filter((m) => m !== currentMonthStr);
+  // Live quick summary for the selected historyMonthStr single large card
+  const historyCardSummary = useMemo(() => {
+    const monthTx = transactions.filter((t) => t.date && t.date.startsWith(historyMonthStr));
+    const totalIncome = monthTx
+      .filter((t) => t.type === 'pemasukan')
+      .reduce((sum, t) => sum + t.amount, 0);
+    const totalExpense = monthTx
+      .filter((t) => t.type === 'pengeluaran')
+      .reduce((sum, t) => sum + t.amount, 0);
+    const budgetCount = budgets.filter((b) => b.month === historyMonthStr).length;
+    const hasSavedAI = Boolean(geminiReviews[historyMonthStr]);
+
+    return {
+      monthLabel: formatMonthLabel(historyMonthStr),
+      txCount: monthTx.length,
+      totalIncome,
+      totalExpense,
+      netCashflow: totalIncome - totalExpense,
+      budgetCount,
+      hasSavedAI,
+    };
+  }, [transactions, budgets, geminiReviews, historyMonthStr]);
 
   const remainingQuota = selectedMonth ? getRemainingQuota(selectedMonth) : 3;
 
+  const isClay = settings?.uiStyle === 'clay';
   const cardRadiusClass = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-3xl' : 'rounded-2xl';
   const smallRadiusClass = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
+  const periodPillRadiusClass = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-full' : 'rounded-2xl';
+  const periodBtnRadiusClass = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-full' : 'rounded-xl';
 
 
 
@@ -417,9 +462,184 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
           2. KONTEN UTAMA DENGAN CARD PEMBUNGKUS (KONSISTEN 100% SEJAJAR DENGAN DASHBOARD)
          ======================================================= */}
       <div className={`relative z-10 -mx-4 sm:-mx-6 -mt-[36px] sm:-mt-[88px] lg:-mt-[96px] ${enclosingCardRadiusClass} ${enclosingCardBgClass} px-4 sm:px-5 pt-6 pb-28 space-y-6`}>
-        {/* A. TAMPILAN AWAL ROOM AI */}
+        {/* A. TAMPILAN AWAL ROOM AI / SUB-MENU RIWAYAT INSIGHT BULANAN */}
         {!insightData ? (
-          <div className="flex flex-col items-center w-full space-y-4 pb-8">
+          isHistoryViewOpen ? (
+            <div className="w-full max-w-md mx-auto flex flex-col gap-4 pb-8" id="subview-riwayat-insight">
+              {/* Pill Periode (Geser Kanan / Kiri untuk Bulan & Tahun) */}
+              <div
+                className={`p-2 flex items-center justify-between gap-2 ${periodPillRadiusClass} ${
+                  isClay
+                    ? 'clay-panel'
+                    : 'bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs'
+                } select-none`}
+              >
+                <button
+                  type="button"
+                  onClick={handleHistoryPrevMonth}
+                  aria-label="Bulan Sebelumnya"
+                  title="Bulan Sebelumnya"
+                  className={`w-9 h-9 ${periodBtnRadiusClass} flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer ${
+                    isClay
+                      ? 'clay-button text-slate-800 dark:text-slate-100'
+                      : 'bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs'
+                  }`}
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[2.3]" />
+                </button>
+
+                <div className="flex items-center justify-center gap-2 min-w-0 px-2">
+                  <div
+                    className={`w-7 h-7 ${periodBtnRadiusClass} flex items-center justify-center shrink-0`}
+                    style={{ backgroundColor: softAccentBg, color: readableAccent }}
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="text-left min-w-0">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block leading-none">
+                      PERIODE
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate block mt-0.5">
+                      {historyCardSummary.monthLabel}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleHistoryNextMonth}
+                  disabled={!canGoNextHistory}
+                  aria-label="Bulan Berikutnya"
+                  title="Bulan Berikutnya"
+                  className={`w-9 h-9 ${periodBtnRadiusClass} flex items-center justify-center shrink-0 transition active:scale-95 ${
+                    !canGoNextHistory
+                      ? 'opacity-35 cursor-not-allowed bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 border border-slate-200/60 dark:border-slate-800'
+                      : isClay
+                      ? 'clay-button text-slate-800 dark:text-slate-100 cursor-pointer'
+                      : 'bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-2xs cursor-pointer'
+                  }`}
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[2.3]" />
+                </button>
+              </div>
+
+              {/* 1 Card Besar Klikable untuk Membuka Insight Bulan Terpilih (Mendukung Swipe Kiri/Kanan) */}
+              <button
+                type="button"
+                onClick={() => loadInsightForMonth(historyMonthStr, true)}
+                onTouchStart={(e) => {
+                  historyTouchStartX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  if (historyTouchStartX.current === null) return;
+                  const endX = e.changedTouches[0]?.clientX ?? historyTouchStartX.current;
+                  const deltaX = endX - historyTouchStartX.current;
+                  historyTouchStartX.current = null;
+                  if (Math.abs(deltaX) > 45) {
+                    if (deltaX > 0) {
+                      handleHistoryPrevMonth();
+                    } else if (canGoNextHistory) {
+                      handleHistoryNextMonth();
+                    }
+                  }
+                }}
+                className={`w-full text-left p-5 ${cardRadiusClass} transition-all active:scale-[0.985] cursor-pointer select-none flex flex-col gap-4 border ${
+                  isClay
+                    ? 'clay-card'
+                    : 'bg-white dark:bg-slate-900 hover:bg-slate-50/70 dark:hover:bg-slate-800/50 shadow-sm'
+                }`}
+                style={
+                  isClay
+                    ? undefined
+                    : { borderColor: softAccentBorderStrong }
+                }
+              >
+                {/* Header Card Besar */}
+                <div className="flex items-start justify-between gap-3 w-full">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-12 h-12 ${smallRadiusClass} flex items-center justify-center shrink-0 shadow-xs`}
+                      style={{
+                        backgroundColor: activeThemeColor,
+                        color: contrastColor,
+                        border: surfaceBorder,
+                      }}
+                    >
+                      <Bot className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <span
+                        className="text-[10px] font-black uppercase tracking-wider block"
+                        style={{ color: readableAccent }}
+                      >
+                        Arsip Laporan AI
+                      </span>
+                      <h4 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight truncate">
+                        {historyCardSummary.monthLabel}
+                      </h4>
+                      <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 block">
+                        {historyMonthStr}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`px-2.5 py-1 ${periodBtnRadiusClass} text-[10px] font-bold border shrink-0`}
+                    style={{
+                      backgroundColor: softAccentBgSubtle,
+                      borderColor: softAccentBorder,
+                      color: readableAccent,
+                    }}
+                  >
+                    {historyCardSummary.hasSavedAI
+                      ? 'Tersimpan AI'
+                      : historyCardSummary.txCount > 0
+                      ? 'Siap Analisis'
+                      : 'Belum Ada Data'}
+                  </span>
+                </div>
+
+                {/* Ringkasan Angka Bulanan di Dalam Card Besar */}
+                <div className="grid grid-cols-2 gap-2.5 w-full">
+                  <div className={`p-3 ${smallRadiusClass} bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/60 dark:border-emerald-900/40`}>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80 block">
+                      Pendapatan
+                    </span>
+                    <span className="text-xs sm:text-sm font-black font-mono text-emerald-600 dark:text-emerald-400 block mt-0.5 truncate">
+                      {formatIDR(historyCardSummary.totalIncome)}
+                    </span>
+                  </div>
+
+                  <div className={`p-3 ${smallRadiusClass} bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200/60 dark:border-rose-900/40`}>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700/80 dark:text-rose-300/80 block">
+                      Pengeluaran
+                    </span>
+                    <span className="text-xs sm:text-sm font-black font-mono text-rose-600 dark:text-rose-400 block mt-0.5 truncate">
+                      {formatIDR(historyCardSummary.totalExpense)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 px-0.5">
+                  <span>{historyCardSummary.txCount} transaksi tercatat</span>
+                  <span>{historyCardSummary.budgetCount} pos anggaran</span>
+                </div>
+
+                {/* Button CTA Tanpa Icon */}
+                <div
+                  className={`w-full py-2.5 px-4 ${smallRadiusClass} font-bold text-xs sm:text-sm text-center shadow-xs`}
+                  style={{
+                    backgroundColor: activeThemeColor,
+                    color: contrastColor,
+                    border: surfaceBorder,
+                  }}
+                >
+                  Lihat Insight {historyCardSummary.monthLabel}
+                </div>
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center w-full space-y-4 pb-8">
 
             {/* 2. TIGA CARD SEJAJAR KE KANAN (RINGKAS, KECIL, PAS TANPA SCROLL) */}
             <div className="w-full max-w-md mx-auto px-1">
@@ -492,7 +712,15 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
                 {/* Baris 1: Tombol Cek Riwayat Insight Bulanan */}
                 <button
                   type="button"
-                  onClick={() => setIsHistoryModalOpen(true)}
+                  onClick={() => {
+                    if (selectedMonth && selectedMonth < currentMonthStr) {
+                      setHistoryMonthStr(selectedMonth);
+                    } else {
+                      setHistoryMonthStr(maxHistoryMonthStr);
+                    }
+                    setIsHistoryViewOpen(true);
+                    window.scrollTo({ top: 0 });
+                  }}
                   className={`w-full flex items-center justify-between p-3 sm:p-3.5 ${smallRadiusClass} bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 transition-all active:scale-[0.99] ${
                     settings?.cardStyle === 'bordered'
                       ? 'border-2 border-slate-300 dark:border-slate-700 shadow-none'
@@ -576,6 +804,7 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
               </div>
             </div>
           </div>
+          )
         ) : (
           /* B. DETAIL LAPORAN INSIGHT BULAN */
           <div className="space-y-4 pt-1 pb-10">
@@ -929,105 +1158,6 @@ export const LifeboardAIView: React.FC<LifeboardAIViewProps> = ({
           </div>
         )}
       </div>
-
-      {/* =======================================================
-          3. MODAL POPUP RIWAYAT INSIGHT (DIPORTAL KE DOCUMENT.BODY)
-         ======================================================= */}
-      {isHistoryModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] backdrop-blur-md bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-[32px] sm:rounded-3xl overflow-hidden shadow-2xl border-t border-x sm:border-b-0 border-slate-200/80 dark:border-slate-800 max-h-[85vh] flex flex-col">
-            {/* Pull Handle */}
-            <div className="pt-3 pb-1 flex justify-center">
-              <div className="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700" />
-            </div>
-
-            {/* Modal Header: Judul Saja, Tanpa Button X */}
-            <div className="px-6 py-3.5 border-b border-slate-100 dark:border-slate-800/80">
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-slate-100">
-                Riwayat Insight Bulanan
-              </h3>
-            </div>
-
-            {/* List of Months: Scrollable ke bawah, Tidak Terpotong Cardnya */}
-            <div className="px-6 py-4 overflow-y-auto space-y-3 flex-1 max-h-[60vh] bg-white dark:bg-slate-900">
-              {pastMonthsList.length === 0 ? (
-                <div className="text-center py-10 text-xs text-slate-400">
-                  Belum ada riwayat insight bulan sebelumnya.
-                </div>
-              ) : (
-                pastMonthsList.map((mStr) => {
-                  const label = formatMonthLabel(mStr);
-                  const isSelected = selectedMonth === mStr;
-
-                  return (
-                    <button
-                      key={mStr}
-                      type="button"
-                      onClick={() => loadInsightForMonth(mStr)}
-                      className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer select-none active:scale-[0.98] ${
-                        isSelected
-                          ? 'text-slate-900 dark:text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-700/60 text-slate-800 dark:text-slate-200 shadow-3xs'
-                      }`}
-                      style={
-                        isSelected 
-                          ? { backgroundColor: softAccentBgSubtle, borderColor: readableAccent }
-                          : undefined
-                      }
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div 
-                          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                          style={
-                            isSelected 
-                              ? { backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder }
-                              : { backgroundColor: softAccentBg, color: readableAccent }
-                          }
-                        >
-                          <Calendar className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-sm tracking-tight truncate">
-                            {label}
-                          </p>
-                          <span className="text-[11px] font-mono text-slate-400 block">
-                            {mStr}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isSelected ? (
-                          <div 
-                            className="w-6 h-6 rounded-full flex items-center justify-center"
-                            style={{ backgroundColor: activeThemeColor, color: contrastColor, border: surfaceBorder }}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </div>
-                        ) : (
-                          <ChevronRight className="w-4 h-4 text-slate-400" />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Modal Footer: Tombol Tutup di Kanan Bawah Tanpa Garis Pembatas */}
-            <div className="px-6 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom,20px))] flex justify-end shrink-0 bg-white dark:bg-slate-900">
-              <button
-                type="button"
-                onClick={() => setIsHistoryModalOpen(false)}
-                className="px-5 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer active:scale-95"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </div>
   );
 };

@@ -6,14 +6,15 @@
 import React, { useState, useMemo } from 'react';
 import { 
   ChevronLeft, ChevronRight, ArrowUpCircle, ArrowDownCircle, ArrowRightLeft,
-  TrendingDown, TrendingUp, Tag, PlusCircle, ArrowRight, Filter, 
-  Calendar, CheckCircle2, ChevronDown, ChevronUp, Sparkles, PieChart, Home, BarChart3, Wallet as WalletIcon
+  TrendingDown, TrendingUp, Tag, PlusCircle, ArrowRight, Filter, RotateCcw,
+  Calendar, CheckCircle2, Sparkles, PieChart, Home, BarChart3, Wallet as WalletIcon
 } from 'lucide-react';
 import { Transaction, Category, IncomeSource, Wallet, UserSettings } from '../../types';
 import { IconRenderer } from '../IconRenderer';
 import { formatIDR } from '../../lib/formatters';
 import { CategoryBarChart, SourceBarChart, TransferBarChart } from '../InteractiveCharts';
 import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass } from '../CurvedHeaderBanner';
+import { PaginationControls } from '../PaginationControls';
 
 interface LaporanViewProps {
   transactions: Transaction[];
@@ -55,7 +56,7 @@ export function LaporanView({
   const [selectedType, setSelectedType] = useState<'pengeluaran' | 'pemasukan' | 'transfer'>('pengeluaran');
   const [showAllRankings, setShowAllRankings] = useState<boolean>(false);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string | null>(null);
-  const [showAllMonthTx, setShowAllMonthTx] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   // Month navigation helpers
   const handlePrevMonth = () => {
@@ -66,7 +67,7 @@ export function LaporanView({
       setSelectedMonth(prev => prev - 1);
     }
     setSelectedCategoryFilter(null);
-    setShowAllMonthTx(false);
+    setCurrentPage(1);
   };
 
   const handleNextMonth = () => {
@@ -77,7 +78,7 @@ export function LaporanView({
       setSelectedMonth(prev => prev + 1);
     }
     setSelectedCategoryFilter(null);
-    setShowAllMonthTx(false);
+    setCurrentPage(1);
   };
 
   // String prefix for selected month: "YYYY-MM"
@@ -227,16 +228,26 @@ export function LaporanView({
       } else if (selectedType === 'pemasukan') {
         return t.sourceId === selectedCategoryFilter;
       } else {
-        const key = `${t.walletId}-${t.toWalletId || 'unknown'}`;
+        const key = `${t.walletId || 'unknown'}:::${t.toWalletId || 'unknown'}`;
         return key === selectedCategoryFilter;
       }
     });
   }, [monthTransactions, selectedCategoryFilter, selectedType]);
 
+  const PAGE_SIZE = 5;
+  const totalPages = useMemo(() => {
+    return Math.max(1, Math.ceil(detailedTransactions.length / PAGE_SIZE));
+  }, [detailedTransactions.length]);
+
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
   const displayedTransactions = useMemo(() => {
-    if (showAllMonthTx) return detailedTransactions;
-    return detailedTransactions.slice(0, 5);
-  }, [detailedTransactions, showAllMonthTx]);
+    const startIdx = (safeCurrentPage - 1) * PAGE_SIZE;
+    return detailedTransactions.slice(startIdx, startIdx + PAGE_SIZE);
+  }, [detailedTransactions, safeCurrentPage]);
+
+  const emptyPlaceholderCount =
+    totalPages > 1 ? Math.max(0, PAGE_SIZE - displayedTransactions.length) : 0;
 
   // Strictly Top 3 categories/sources
   const displayedRankings = rankedItems.slice(0, 3);
@@ -327,7 +338,7 @@ export function LaporanView({
               if (selectedType === 'pengeluaran') return;
               setSelectedType('pengeluaran');
               setSelectedCategoryFilter(null);
-              setShowAllMonthTx(false);
+              setCurrentPage(1);
             }}
             className={`flex items-center justify-center gap-1.5 py-2.5 px-2 ${btnRadius} font-bold text-xs border transition-colors duration-150 cursor-pointer ${
               selectedType === 'pengeluaran'
@@ -351,7 +362,7 @@ export function LaporanView({
               if (selectedType === 'transfer') return;
               setSelectedType('transfer');
               setSelectedCategoryFilter(null);
-              setShowAllMonthTx(false);
+              setCurrentPage(1);
             }}
             className={`flex items-center justify-center gap-1.5 py-2.5 px-2 ${btnRadius} font-bold text-xs border transition-colors duration-150 cursor-pointer ${
               selectedType === 'transfer'
@@ -375,7 +386,7 @@ export function LaporanView({
               if (selectedType === 'pemasukan') return;
               setSelectedType('pemasukan');
               setSelectedCategoryFilter(null);
-              setShowAllMonthTx(false);
+              setCurrentPage(1);
             }}
             className={`flex items-center justify-center gap-1.5 py-2.5 px-2 ${btnRadius} font-bold text-xs border transition-colors duration-150 cursor-pointer ${
               selectedType === 'pemasukan'
@@ -571,7 +582,7 @@ export function LaporanView({
                   key={item.id}
                   onClick={() => {
                     setSelectedCategoryFilter(prev => prev === item.id ? null : item.id);
-                    setShowAllMonthTx(false);
+                    setCurrentPage(1);
                   }}
                   className={`p-4 sm:p-5 flex flex-col gap-2.5 transition-colors cursor-pointer group ${
                     isSelected 
@@ -653,40 +664,28 @@ export function LaporanView({
       {/* 3. Detailed Transactions breakdown for the month */}
       {monthTransactions.length > 0 && (
         <div className="space-y-3 pt-6 sm:pt-8">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="font-bold text-slate-900 dark:text-white text-base sm:text-lg tracking-tight">
-              Rincian Transaksi {selectedType === 'pengeluaran' ? 'Pengeluaran' : selectedType === 'pemasukan' ? 'Pendapatan' : 'Transfer'}
+          <div className="flex items-center justify-between gap-2 px-1 min-h-[36px]">
+            <h3 className="font-bold text-slate-900 dark:text-white text-base sm:text-lg tracking-tight truncate">
+              Rincian Transaksi
             </h3>
 
-            <div className="flex items-center gap-2">
-              {selectedCategoryFilter && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategoryFilter(null);
-                    setShowAllMonthTx(false);
-                  }}
-                  className="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer mr-1"
-                >
-                  Hapus Filter
-                </button>
-              )}
-
-              {detailedTransactions.length > 5 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllMonthTx(prev => !prev)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer select-none"
-                >
-                  <span>{showAllMonthTx ? 'Ringkaskan' : 'Lihat Semua'}</span>
-                  {showAllMonthTx ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
-              )}
-            </div>
+            {selectedCategoryFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategoryFilter(null);
+                  setCurrentPage(1);
+                }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 ${btnRadius} text-xs font-bold text-rose-500 hover:text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/50 shadow-xs transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Hapus Filter</span>
+              </button>
+            )}
           </div>
 
-          <div key={`tx-list-${selectedType}`} className={`${getCardClasses()} divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden`}>
-            {displayedTransactions.map((tx) => {
+          <div key={`tx-list-${selectedType}`} className={`${getCardClasses()} overflow-hidden`}>
+            {displayedTransactions.map((tx, idx) => {
               const cat = categories.find(c => c.id === tx.categoryId);
               const src = sources.find(s => s.id === tx.sourceId);
               const wallet = wallets.find(w => w.id === tx.walletId);
@@ -697,8 +696,17 @@ export function LaporanView({
               const itemName = selectedType === 'pengeluaran' ? (cat?.name || 'Tanpa Kategori') : selectedType === 'pemasukan' ? (src?.name || 'Tanpa Sumber') : `${wallet?.name || 'Dompet'} → ${toWallet?.name || 'Dompet'}`;
 
               return (
-                <div key={tx.id} className="p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div
+                  key={tx.id}
+                  className={`h-[72px] sm:h-[76px] px-3.5 sm:px-4 flex items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors ${
+                    idx > 0 ? 'border-t border-slate-100 dark:border-slate-800/80' : ''
+                  } ${
+                    emptyPlaceholderCount > 0 && idx === displayedTransactions.length - 1
+                      ? 'border-b border-slate-100/80 dark:border-slate-800/60'
+                      : ''
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div 
                       className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-3xs"
                       style={{ backgroundColor: itemColor }}
@@ -706,36 +714,32 @@ export function LaporanView({
                       <IconRenderer name={itemIcon} className="w-4 h-4 text-white" />
                     </div>
 
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate min-w-0">
                           {tx.description || (selectedType === 'transfer' ? itemName : (cat?.name || src?.name))}
                         </span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 max-w-[100px] sm:max-w-[140px] truncate">
                           {selectedType === 'transfer' ? 'Transfer' : itemName}
                         </span>
                       </div>
                       
-                      <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-400 mt-0.5">
-                        <span>{tx.date}</span>
+                      <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 mt-0.5 min-w-0 overflow-hidden whitespace-nowrap">
+                        <span className="shrink-0">{tx.date}</span>
                         {selectedType === 'transfer' ? (
-                          <>
-                            <span>•</span>
-                            <span className="text-sky-600 dark:text-sky-400 font-semibold">{itemName}</span>
+                          <span className="truncate">
+                            • <span className="text-sky-600 dark:text-sky-400 font-semibold">{itemName}</span>{' '}
                             <span className="text-amber-600 dark:text-amber-400 font-mono font-bold">(Admin {formatIDR(tx.adminFee || 0)})</span>
-                          </>
+                          </span>
                         ) : wallet && (
-                          <>
-                            <span>•</span>
-                            <span>{wallet.name}</span>
-                          </>
+                          <span className="truncate">• {wallet.name}</span>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span className={`font-mono font-bold text-xs sm:text-sm ${
+                  <div className="text-right shrink-0 pl-1">
+                    <span className={`font-mono font-bold text-xs sm:text-sm whitespace-nowrap ${
                       selectedType === 'pengeluaran' ? 'text-rose-600 dark:text-rose-400' : selectedType === 'pemasukan' ? 'text-emerald-600 dark:text-emerald-400' : 'text-sky-600 dark:text-sky-400'
                     }`}>
                       {selectedType === 'pengeluaran' ? '-' : selectedType === 'pemasukan' ? '+' : ''} {formatIDR(tx.amount)}
@@ -744,7 +748,25 @@ export function LaporanView({
                 </div>
               );
             })}
+
+            {emptyPlaceholderCount > 0 &&
+              Array.from({ length: emptyPlaceholderCount }).map((_, emptyIdx) => (
+                <div
+                  key={`laporan-placeholder-${emptyIdx}`}
+                  aria-hidden="true"
+                  className="h-[72px] sm:h-[76px] px-3.5 sm:px-4 border-t border-transparent invisible pointer-events-none select-none"
+                />
+              ))}
           </div>
+
+          {totalPages > 1 && (
+            <PaginationControls
+              currentPage={safeCurrentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => setCurrentPage(page)}
+              settings={settings}
+            />
+          )}
         </div>
       )}
       </div>

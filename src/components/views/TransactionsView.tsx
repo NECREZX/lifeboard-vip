@@ -7,7 +7,7 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom';
 import { 
   Search, Filter, Trash2, X, Calendar, 
-  Wallet as WalletIcon, Tag, RotateCcw, ChevronUp, 
+  Wallet as WalletIcon, Tag, RotateCcw, 
   ChevronDown, ArrowUpRight, ArrowDownLeft, ArrowLeftRight,
   ChevronLeft, ChevronRight, MoreVertical, Pencil,
   ArrowRight
@@ -25,6 +25,7 @@ import {
   getInputClass 
 } from '../../lib/themeStyles';
 import { CurvedHeaderBanner, getBannerOverlapClass, getBannerContentGapClass, getBannerCardRadiusClass } from '../CurvedHeaderBanner';
+import { PaginationControls } from '../PaginationControls';
 
 interface TransactionsViewProps {
   transactions: Transaction[];
@@ -126,6 +127,57 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
   const [selectedTxDetail, setSelectedTxDetail] = useState<Transaction | null>(null);
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<{ id: string; rect: DOMRect } | null>(null);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
+  const isTxDetailOpen = Boolean(selectedTxDetail);
+
+  // Lock background page scroll completely while detail modal is open
+  useEffect(() => {
+    if (!isTxDetailOpen) return;
+
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
+    const prevBodyPaddingRight = body.style.paddingRight;
+
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
+      body.style.paddingRight = prevBodyPaddingRight;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isTxDetailOpen]);
 
   // Close popup menu when user scrolls the page
   useEffect(() => {
@@ -201,12 +253,26 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
     }
   }, [txDateFilter]);
 
-  // Transaksi yang ditampilkan: ringkaskan 5 saja atau lihat semua
+  const PAGE_SIZE = 5;
+  const totalPages = useMemo(() => {
+    return Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+  }, [filteredTransactions.length]);
+
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
+  // Reset halaman ke 1 setiap kali filter/pencarian berubah
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [txTypeFilter, txCategoryFilter, txWalletFilter, txSearch, txDateFilter, txMonthFilter, txYearFilter]);
+
+  // Transaksi yang ditampilkan: selalu 5 per halaman dengan pagination
   const displayedTransactions = useMemo(() => {
-    return showAllTransactions 
-      ? filteredTransactions 
-      : filteredTransactions.slice(0, 5);
-  }, [showAllTransactions, filteredTransactions]);
+    const startIdx = (safeCurrentPage - 1) * PAGE_SIZE;
+    return filteredTransactions.slice(startIdx, startIdx + PAGE_SIZE);
+  }, [filteredTransactions, safeCurrentPage]);
+
+  const emptyPlaceholderCount =
+    totalPages > 1 ? Math.max(0, PAGE_SIZE - displayedTransactions.length) : 0;
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -610,37 +676,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
       )}
 
       {/* ========================================================
-          6. BARIS KETERANGAN JUMLAH TRANSAKSI & BUTTON LIHAT SEMUA / RINGKAS (5 DATA)
-          Tinggi baris dibuat konsisten (min-h-[36px]) agar tidak terjadi pergeseran layout
+          6. BARIS KETERANGAN JUMLAH TRANSAKSI
           ======================================================== */}
-      <div className="flex items-center justify-between min-h-[36px] px-1">
+      <div className="flex items-center justify-between min-h-[32px] px-1">
         <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
           {filteredTransactions.length} transaksi {txSearch ? 'ditemukan' : ''}
         </span>
-
-        {filteredTransactions.length > 5 ? (
-          <button
-            type="button"
-            onClick={() => {
-              if (showAllTransactions) {
-                setShowAllTransactions(false);
-                document.getElementById('view-transactions')?.scrollIntoView({ behavior: 'smooth' });
-              } else {
-                setShowAllTransactions(true);
-              }
-            }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 ${buttonRadiusClass} ${
-              isClay
-                ? 'clay-button font-bold text-slate-800 dark:text-slate-100'
-                : 'bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/80'
-            } text-xs font-bold transition active:scale-95 cursor-pointer`}
-          >
-            <span>{showAllTransactions ? 'Ringkaskan' : 'Lihat Semua'}</span>
-            {showAllTransactions ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          </button>
-        ) : (
-          <div className="h-[31px] invisible pointer-events-none select-none" aria-hidden="true" />
-        )}
       </div>
 
       {/* ========================================================
@@ -668,7 +709,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
               <div
                 key={t.id}
                 onClick={() => setSelectedTxDetail(t)}
-                className={`${txCardClass} p-3.5 sm:p-4 transition-all flex items-center justify-between gap-3 cursor-pointer group relative`}
+                className={`${txCardClass} h-[76px] sm:h-[80px] px-3.5 sm:px-4 transition-all flex items-center justify-between gap-3 cursor-pointer group relative`}
               >
                 {/* Sisi Kiri: Ikon Tipe & Info Transaksi */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -757,6 +798,26 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
             );
           })}
 
+          {emptyPlaceholderCount > 0 &&
+            Array.from({ length: emptyPlaceholderCount }).map((_, emptyIdx) => (
+              <div
+                key={`tx-placeholder-${emptyIdx}`}
+                aria-hidden="true"
+                className={`${isClay ? `clay-card ${cardRadiusClass}` : getCardClasses()} h-[76px] sm:h-[80px] px-3.5 sm:px-4 flex items-center justify-between gap-3 invisible pointer-events-none select-none`}
+              />
+            ))}
+
+          {totalPages > 1 && (
+            <div className="pt-1">
+              <PaginationControls
+                currentPage={safeCurrentPage}
+                totalPages={totalPages}
+                onPageChange={(page) => setCurrentPage(page)}
+                settings={settings}
+              />
+            </div>
+          )}
+
           {/* Portal Popover Menu for Edit & Delete */}
           {activeMenu && typeof document !== 'undefined' && createPortal(
             <>
@@ -831,12 +892,12 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
 
           return (
             <div 
-              className="fixed inset-0 z-[100] flex flex-col justify-end sm:justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200 overflow-hidden no-print"
+              className="fixed inset-0 z-[100] flex flex-col justify-end sm:justify-center p-0 sm:p-4 bg-slate-950/60 animate-in fade-in duration-200 overflow-hidden overscroll-none touch-none no-print"
               onClick={() => setSelectedTxDetail(null)}
             >
               {/* Sheet Card Container */}
               <div 
-                className="relative w-full max-w-md mx-auto rounded-t-[32px] sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[78vh] sm:h-[580px] max-h-[88vh] sm:max-h-[82vh] border-t sm:border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 animate-in slide-in-from-bottom duration-200"
+                className="relative w-full max-w-md mx-auto rounded-t-[32px] sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[78vh] sm:h-[580px] max-h-[88vh] sm:max-h-[82vh] border-t sm:border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 animate-in slide-in-from-bottom duration-200 touch-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Mobile Sheet Drag Handle */}
@@ -861,7 +922,7 @@ export const TransactionsView: React.FC<TransactionsViewProps> = React.memo(({
                 </div>
 
                 {/* Scrollable Receipt Body */}
-                <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
+                <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-5 py-4 flex flex-col gap-4">
                   {/* HERO NOMINAL CARD (DENGAN RUANG LEGA & DESKRIPSI DI BAWAH NOMINAL) */}
                   <div className={`rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center border ${
                     isIncome 
