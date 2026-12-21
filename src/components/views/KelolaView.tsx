@@ -13,13 +13,10 @@ import {
   WalletCards, 
   Sun,
   Moon,
-  FileSpreadsheet, 
   FileText,
   Bell,
   Download,
   Upload,
-  Database,
-  ShieldCheck,
   ChevronRight,
   ChevronUp,
   ChevronDown,
@@ -444,7 +441,12 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'dompet') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-dompet">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-dompet"
+        icon={<WalletIcon className="w-6 h-6" />}
+        iconBgColor="#f59e0b"
+      >
         {/* Card Simpel Total Saldo Awal & Badge Jumlah Dompet */}
         <div className={`p-4 sm:p-5 ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4`}>
           <div className="flex flex-col gap-1 min-w-0">
@@ -1037,7 +1039,12 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'kategori') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-kategori">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-kategori"
+        icon={<Tag className="w-6 h-6" />}
+        iconBgColor="#f43f5e"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={getCardClasses() + " p-5 h-fit"}>
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
@@ -1175,7 +1182,12 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'sumber') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-sumber">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-sumber"
+        icon={<TrendingUp className="w-6 h-6" />}
+        iconBgColor="#14b8a6"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className={getCardClasses() + " p-5 h-fit"}>
             <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
@@ -1316,7 +1328,12 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
     const subIconRadius = settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl';
 
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-tampilan">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-tampilan"
+        icon={<Palette className="w-6 h-6" />}
+        iconBgColor="#6366f1"
+      >
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           
           {/* 1. Visual Dual Tile Mode Selector (Terang vs Gelap) */}
@@ -1502,7 +1519,13 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'kustomisasi_ui') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-kustomisasi-ui" contentClassName="flex flex-col gap-4">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-kustomisasi-ui"
+        contentClassName="flex flex-col gap-4"
+        icon={<Palette className="w-6 h-6" />}
+        iconBgColor="#6366f1"
+      >
         <div className={`max-w-xl mx-auto w-full p-5 rounded-2xl ${getCardClasses()} border border-slate-200/80 dark:border-slate-800 flex flex-col gap-6`}>
           
           {/* 1. Warna Aksen & Tema Banner Terpadu */}
@@ -1991,16 +2014,19 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'cadangan') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-cadangan">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-cadangan"
+        icon={<HardDrive className="w-6 h-6" />}
+        iconBgColor="#0ea5e9"
+      >
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           <div className={getCardClasses() + " p-5 flex flex-col gap-4 border border-slate-200/80 dark:border-slate-800"}>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5 text-sky-600 dark:text-sky-400 font-bold text-sm">
-                <Database className="w-5 h-5" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sky-600 dark:text-sky-400 font-bold text-sm">
                 <span>Format Cadangan Terenkapsulasi (JSON)</span>
               </div>
-              <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                <ShieldCheck className="w-3.5 h-3.5" />
+              <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800 shrink-0">
                 <span>100% Offline</span>
               </div>
             </div>
@@ -2050,13 +2076,17 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'ekspor') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-ekspor">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-ekspor"
+        icon={<FileCheck2 className="w-6 h-6" />}
+        iconBgColor="#10b981"
+      >
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           {/* PDF Report Export with Date Filter */}
           {onExportPDF && (
             <div className={getCardClasses() + " p-5 flex flex-col gap-3 border border-slate-200/80 dark:border-slate-800"}>
-              <div className="flex items-center gap-2 text-slate-800 dark:text-white font-bold text-xs">
-                <FileText className="w-4 h-4 text-amber-500" />
+              <div className="text-slate-800 dark:text-white font-bold text-xs">
                 <span>Cetak Laporan Keuangan (PDF)</span>
               </div>
               <p className="text-[11px] text-slate-400">Pilih rentang tanggal transaksi yang ingin dicetak ke dalam laporan resmi.</p>
@@ -2096,8 +2126,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
           {onExportExcel && (
             <div className={getCardClasses() + " p-5 flex flex-col gap-3 border border-slate-200/80 dark:border-slate-800"}>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-slate-800 dark:text-white font-bold text-xs">
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+                <div className="text-slate-800 dark:text-white font-bold text-xs">
                   <span>Ekspor Data Excel (CSV)</span>
                 </div>
                 <button
@@ -2122,11 +2151,15 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
   // ==========================================
   if (activeSubPage === 'bahaya') {
     return (
-      <SubMenuFloatingSheet settings={settings} id="subview-bahaya">
+      <SubMenuFloatingSheet
+        settings={settings}
+        id="subview-bahaya"
+        icon={<Trash2 className="w-6 h-6" />}
+        iconBgColor="#ef4444"
+      >
         <div className="max-w-xl mx-auto w-full flex flex-col gap-4">
           <div className={getCardClasses() + " p-5 flex flex-col gap-4 border border-slate-200/80 dark:border-slate-800"}>
-            <div className="flex items-center gap-2.5 text-red-600 dark:text-red-400 font-bold text-sm">
-              <AlertOctagon className="w-5 h-5" />
+            <div className="text-red-600 dark:text-red-400 font-bold text-sm">
               <span>Zona Bahaya (Hapus Data Total)</span>
             </div>
 
