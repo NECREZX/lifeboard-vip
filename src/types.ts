@@ -115,9 +115,11 @@ export interface UserProfile {
   name: string;
   avatar: string;
   email?: string;
+  phone?: string;
+  address?: string;
 }
 
-export type KelolaSubPage = 'menu' | 'dompet' | 'kategori' | 'sumber' | 'tampilan' | 'cadangan' | 'ekspor' | 'bahaya' | 'kustomisasi_ui';
+export type KelolaSubPage = 'menu' | 'profil' | 'dompet' | 'kategori' | 'sumber' | 'tampilan' | 'cadangan' | 'ekspor' | 'bahaya' | 'kustomisasi_ui';
 
 export type Language = 'id' | 'en';
 

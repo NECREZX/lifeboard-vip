@@ -56,6 +56,7 @@ import { IconRenderer } from '../IconRenderer';
 import { BannerMotifOverlay } from '../BannerMotif';
 import { BannerShapeDivider } from '../BannerShapeDivider';
 import { SubMenuFloatingSheet } from '../CurvedHeaderBanner';
+import { AvatarCropper } from '../AvatarCropper';
 import { BRAND_WALLETS, BRAND_LOGOS_MAP, detectBrandFromWalletName } from '../BankLogos';
 import { formatIDR } from '../../lib/formatters';
 import { t } from '../../lib/i18n';
@@ -290,11 +291,28 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
 
   const enclosingCardBgClass = 'bg-white dark:bg-[#121212] border-t sm:border border-slate-200/90 dark:border-slate-800 shadow-none';
 
-  // Profile Edit Modal State
-  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+  // Inline Profile Edit State (swaps inside the existing Pengaturan floating card without modal)
+  const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
   const [tempProfileName, setTempProfileName] = useState(profile?.name || '');
   const [tempProfileAvatar, setTempProfileAvatar] = useState(profile?.avatar || '/male_avatar.jpg');
   const [tempProfileEmail, setTempProfileEmail] = useState(profile?.email || 'rifqithoohaa12@gmail.com');
+  const [tempProfilePhone, setTempProfilePhone] = useState(profile?.phone || '');
+  const [tempProfileAddress, setTempProfileAddress] = useState(profile?.address || '');
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const [lastRawGalleryPhoto, setLastRawGalleryPhoto] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (activeSubPage === 'profil') {
+      setTempProfileName(profile?.name || '');
+      setTempProfileEmail(profile?.email || 'rifqithoohaa12@gmail.com');
+      setTempProfilePhone(profile?.phone || '');
+      setTempProfileAddress(profile?.address || '');
+      setTempProfileAvatar(profile?.avatar || '/male_avatar.jpg');
+      setCropImageSrc(null);
+    } else {
+      setCropImageSrc(null);
+    }
+  }, [activeSubPage, profile]);
 
   // Wallet Icon Picker Tab State ('bank' | 'ewallet' | 'investasi' | 'klasik' | 'lainnya')
   const [walletIconTab, setWalletIconTab] = useState<'bank' | 'ewallet' | 'investasi' | 'klasik' | 'lainnya'>('bank');
@@ -400,6 +418,31 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
     }
   };
 
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      triggerNotification?.('Format Tidak Didukung', 'Pilih file gambar dari galeri (JPG, PNG, WebP).', 'warning');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!dataUrl) {
+        triggerNotification?.('Gagal Memuat Foto', 'File gambar tidak dapat dibaca. Coba pilih foto lain.', 'warning');
+        return;
+      }
+      setLastRawGalleryPhoto(dataUrl);
+      setCropImageSrc(dataUrl);
+    };
+    reader.onerror = () => {
+      triggerNotification?.('Gagal Memuat Foto', 'File gambar tidak dapat dibaca. Coba pilih foto lain.', 'warning');
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = tempProfileName.trim();
@@ -409,6 +452,8 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
         ...profile, 
         name: trimmed, 
         email: trimmedEmail || 'rifqithoohaa12@gmail.com',
+        phone: tempProfilePhone.trim(),
+        address: tempProfileAddress.trim(),
         avatar: tempProfileAvatar 
       };
       setProfile(updated);
@@ -419,7 +464,7 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
         triggerNotification('Profil Diperbarui', `Profil ${trimmed} berhasil disimpan.`, 'success');
       }
     }
-    setShowEditProfileModal(false);
+    setActiveSubPage('menu');
   };
 
   const getInputClass = (extra = "px-4") => {
@@ -2276,18 +2321,25 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
         <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-md mx-auto pt-3 sm:pt-4 pb-3">
           <div 
             onClick={() => {
-              setTempProfileName(profile?.name || '');
-              setTempProfileEmail(profile?.email || 'rifqithoohaa12@gmail.com');
-              setTempProfileAvatar(profile?.avatar || '/male_avatar.jpg');
-              setShowEditProfileModal(true);
+              if (activeSubPage === 'profil') {
+                avatarFileInputRef.current?.click();
+              } else {
+                setTempProfileName(profile?.name || '');
+                setTempProfileEmail(profile?.email || 'rifqithoohaa12@gmail.com');
+                setTempProfilePhone(profile?.phone || '');
+                setTempProfileAddress(profile?.address || '');
+                setTempProfileAvatar(profile?.avatar || '/male_avatar.jpg');
+                setActiveSubPage('profil');
+              }
             }}
             className="flex flex-col items-center justify-center w-full cursor-pointer relative py-1"
-            title="Klik untuk mengubah nama, email, dan avatar profil"
+            title={activeSubPage === 'profil' ? 'Klik untuk memilih foto dari galeri' : 'Klik untuk mengelola profil'}
           >
             {/* Foto Profil Langsung di Tengah dengan Icon Pensil */}
             <div className="relative mb-1.5">
               <div className={`w-14 h-14 sm:w-16 sm:h-16 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} overflow-hidden border-3 border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-800 shadow-md flex items-center justify-center`}>
                 <img 
+                  key={profile?.avatar || '/male_avatar.jpg'}
                   src={profile?.avatar || '/male_avatar.jpg'} 
                   alt="Avatar Profil" 
                   className="w-full h-full object-cover"
@@ -2329,159 +2381,272 @@ export const KelolaView: React.FC<KelolaViewProps> = ({
         cardRadius={settings?.cardRadius} 
       />
 
+      {/* Hidden gallery file picker for profile photo upload */}
+      <input
+        ref={avatarFileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleAvatarFileChange}
+      />
+
       {/* 2. Main Enclosing Sheet Card wrapping Menu Items (Consistent 100% with Dashboard, Lifeboard AI & Tambah Data) */}
       <div className={`relative z-10 -mx-4 sm:-mx-6 -mt-[36px] sm:-mt-[88px] lg:-mt-[96px] ${enclosingCardRadiusClass} ${enclosingCardBgClass} px-4 sm:px-5 pt-6 pb-28 space-y-2.5`}>
-        {menuItems.map((item) => {
-          const IconComp = item.icon;
-          const isClay = settings?.uiStyle === 'clay';
-          let clayColorClass = 'clay-card';
-          if (item.id === 'tampilan') clayColorClass = 'clay-card-indigo';
-          else if (item.id === 'dompet') clayColorClass = 'clay-card-amber';
-          else if (item.id === 'kategori') clayColorClass = 'clay-card-rose';
-          else if (item.id === 'sumber') clayColorClass = 'clay-card-teal';
-          else if (item.id === 'cadangan') clayColorClass = 'clay-card-blue';
-          else if (item.id === 'ekspor') clayColorClass = 'clay-card-emerald';
-          else if (item.id === 'bahaya') clayColorClass = 'clay-card-rose';
-
-          const buttonBgClass = isClay
-            ? `${clayColorClass} text-slate-900 dark:text-white`
-            : 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/80 border border-slate-200/80 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700 shadow-none';
-
-          const iconContainerClass = isClay
-            ? 'bg-white/90 dark:bg-black/30 shadow-xs'
-            : item.iconColor;
-
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={item.action}
-              className={`w-full flex items-center justify-between p-3.5 sm:p-4 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl'} ${buttonBgClass} cursor-pointer text-left`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-xl' : 'rounded-lg'} flex items-center justify-center shrink-0 ${iconContainerClass}`}>
-                  <IconComp className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                </div>
-                <span className={`text-xs sm:text-sm font-bold ${isClay ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-100'} truncate`}>
-                  {item.title}
-                </span>
-              </div>
-              <ChevronRight className={`w-4 h-4 ${isClay ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400'} shrink-0 ml-2`} />
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Modal Edit Profil (Nama, Email, dan Foto Profil) */}
-      {showEditProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-black text-slate-800 dark:text-white">Edit Profil Pengguna</h3>
-              <button
-                type="button"
-                onClick={() => setShowEditProfileModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
-              
-              {/* Pilihan Foto Profil Cowo / Cewe */}
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Pilih Foto Profil</label>
-                <div className="grid grid-cols-2 gap-3">
-                  
-                  {/* Foto Cowok */}
-                  <div 
-                    onClick={() => setTempProfileAvatar('/male_avatar.jpg')}
-                    className={`p-3 rounded-2xl border-2 flex flex-col items-center gap-2 cursor-pointer ${
-                      tempProfileAvatar === '/male_avatar.jpg' 
-                        ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30' 
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-indigo-500/30 shadow-xs">
-                      <img src="/male_avatar.jpg" alt="Cowok" className="w-full h-full object-cover" />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs font-extrabold text-slate-800 dark:text-white">Pria / Cowo</span>
-                      {tempProfileAvatar === '/male_avatar.jpg' && (
-                        <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 stroke-[3]" />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Foto Cewek */}
-                  <div 
-                    onClick={() => setTempProfileAvatar('/female_avatar.jpg')}
-                    className={`p-3 rounded-2xl border-2 flex flex-col items-center gap-2 cursor-pointer ${
-                      tempProfileAvatar === '/female_avatar.jpg' 
-                        ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/30' 
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-indigo-500/30 shadow-xs">
-                      <img src="/female_avatar.jpg" alt="Cewek" className="w-full h-full object-cover" />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs font-extrabold text-slate-800 dark:text-white">Wanita / Cewe</span>
-                      {tempProfileAvatar === '/female_avatar.jpg' && (
-                        <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 stroke-[3]" />
-                      )}
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-
-              {/* Input Nama */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Nama Pengguna</label>
-                <input
-                  type="text"
-                  value={tempProfileName}
-                  onChange={(e) => setTempProfileName(e.target.value)}
-                  placeholder="Masukkan nama Anda"
-                  required
-                  className={getInputClass("px-4 py-2.5")}
-                />
-              </div>
-
-              {/* Input Email */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Alamat Email</label>
-                <input
-                  type="email"
-                  value={tempProfileEmail}
-                  onChange={(e) => setTempProfileEmail(e.target.value)}
-                  placeholder="cth: nama@email.com"
-                  required
-                  className={getInputClass("px-4 py-2.5")}
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
+        {activeSubPage === 'profil' ? (
+          <form onSubmit={handleSaveProfile} className="flex flex-col gap-4">
+            {/* Pilih Foto Profil (Galeri / Preset) */}
+            <div className="flex flex-col gap-2">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Foto Profil
+              </label>
+              <div className="grid grid-cols-3 gap-2.5">
+                {/* Upload dari Galeri */}
                 <button
                   type="button"
-                  onClick={() => setShowEditProfileModal(false)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                  onClick={() => avatarFileInputRef.current?.click()}
+                  style={
+                    tempProfileAvatar &&
+                    tempProfileAvatar !== '/male_avatar.jpg' &&
+                    tempProfileAvatar !== '/female_avatar.jpg'
+                      ? { borderColor: activeThemeColor, backgroundColor: softAccentBg }
+                      : undefined
+                  }
+                  className={`p-3 ${getRadiusClass('button', settings?.cardRadius)} border-2 flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
+                    tempProfileAvatar &&
+                    tempProfileAvatar !== '/male_avatar.jpg' &&
+                    tempProfileAvatar !== '/female_avatar.jpg'
+                      ? ''
+                      : 'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
                 >
-                  Batal
+                  {tempProfileAvatar &&
+                  tempProfileAvatar !== '/male_avatar.jpg' &&
+                  tempProfileAvatar !== '/female_avatar.jpg' ? (
+                    <div className={`w-12 h-12 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} overflow-hidden border border-slate-200 dark:border-slate-700`}>
+                      <img src={tempProfileAvatar} alt="Foto Galeri" className="w-full h-full object-cover" />
+                    </div>
+                  ) : (
+                    <div
+                      className={`w-12 h-12 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} flex items-center justify-center`}
+                      style={{ backgroundColor: softAccentBg, color: readableAccent }}
+                    >
+                      <Upload className="w-5 h-5" />
+                    </div>
+                  )}
+                  <span className="text-[10px] font-bold text-slate-800 dark:text-slate-100 text-center leading-tight">
+                    Dari Galeri
+                  </span>
                 </button>
+
+                {/* Preset Cowok */}
                 <button
-                  type="submit"
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm cursor-pointer ${getAccentBg() || 'bg-indigo-600 hover:bg-indigo-700'}`}
+                  type="button"
+                  onClick={() => setTempProfileAvatar('/male_avatar.jpg')}
+                  style={
+                    tempProfileAvatar === '/male_avatar.jpg'
+                      ? { borderColor: activeThemeColor, backgroundColor: softAccentBg }
+                      : undefined
+                  }
+                  className={`p-3 ${getRadiusClass('button', settings?.cardRadius)} border-2 flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
+                    tempProfileAvatar === '/male_avatar.jpg'
+                      ? ''
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
+                  }`}
                 >
-                  Simpan Profil
+                  <div className={`w-12 h-12 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} overflow-hidden border border-slate-200 dark:border-slate-700`}>
+                    <img src="/male_avatar.jpg" alt="Cowok" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-slate-800 dark:text-slate-100">Pria</span>
+                    {tempProfileAvatar === '/male_avatar.jpg' && (
+                      <Check className="w-3 h-3 stroke-[3]" style={{ color: readableAccent }} />
+                    )}
+                  </div>
+                </button>
+
+                {/* Preset Cewek */}
+                <button
+                  type="button"
+                  onClick={() => setTempProfileAvatar('/female_avatar.jpg')}
+                  style={
+                    tempProfileAvatar === '/female_avatar.jpg'
+                      ? { borderColor: activeThemeColor, backgroundColor: softAccentBg }
+                      : undefined
+                  }
+                  className={`p-3 ${getRadiusClass('button', settings?.cardRadius)} border-2 flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
+                    tempProfileAvatar === '/female_avatar.jpg'
+                      ? ''
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
+                  }`}
+                >
+                  <div className={`w-12 h-12 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : 'rounded-full'} overflow-hidden border border-slate-200 dark:border-slate-700`}>
+                    <img src="/female_avatar.jpg" alt="Cewek" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-slate-800 dark:text-slate-100">Wanita</span>
+                    {tempProfileAvatar === '/female_avatar.jpg' && (
+                      <Check className="w-3 h-3 stroke-[3]" style={{ color: readableAccent }} />
+                    )}
+                  </div>
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              {/* Optional quick button to re-adjust crop for current custom gallery photo */}
+              {!cropImageSrc &&
+                tempProfileAvatar &&
+                tempProfileAvatar !== '/male_avatar.jpg' &&
+                tempProfileAvatar !== '/female_avatar.jpg' && (
+                  <button
+                    type="button"
+                    onClick={() => setCropImageSrc(lastRawGalleryPhoto || tempProfileAvatar)}
+                    className="self-start text-[11px] font-bold hover:underline cursor-pointer"
+                    style={{ color: readableAccent }}
+                  >
+                    Atur Crop & Zoom Foto
+                  </button>
+                )}
+
+              {/* Interactive Avatar Crop & Zoom Editor */}
+              {cropImageSrc && (
+                <AvatarCropper
+                  imageSrc={cropImageSrc}
+                  isSharp={settings?.cardRadius === 'sharp'}
+                  accentColor={activeThemeColor}
+                  contrastColor={contrastColor}
+                  surfaceBorder={surfaceBorder}
+                  buttonRadiusClass={getRadiusClass('button', settings?.cardRadius)}
+                  cardRadiusClass={getRadiusClass('card', settings?.cardRadius)}
+                  onCancel={() => setCropImageSrc(null)}
+                  onConfirm={(croppedUrl) => {
+                    setTempProfileAvatar(croppedUrl);
+                    setCropImageSrc(null);
+                  }}
+                />
+              )}
+            </div>
+
+            {/* Nama Pengguna */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Nama Pengguna
+              </label>
+              <input
+                type="text"
+                value={tempProfileName}
+                onChange={(e) => setTempProfileName(e.target.value)}
+                placeholder="Masukkan nama Anda"
+                required
+                className={getInputClass("px-4 py-3")}
+              />
+            </div>
+
+            {/* Alamat Email */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Alamat Email
+              </label>
+              <input
+                type="email"
+                value={tempProfileEmail}
+                onChange={(e) => setTempProfileEmail(e.target.value)}
+                placeholder="cth: nama@email.com"
+                required
+                className={getInputClass("px-4 py-3")}
+              />
+            </div>
+
+            {/* No. Telepon */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                No. Telepon
+              </label>
+              <input
+                type="tel"
+                value={tempProfilePhone}
+                onChange={(e) => setTempProfilePhone(e.target.value)}
+                placeholder="cth: 081234567890"
+                className={getInputClass("px-4 py-3")}
+              />
+            </div>
+
+            {/* Alamat */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Alamat
+              </label>
+              <textarea
+                value={tempProfileAddress}
+                onChange={(e) => setTempProfileAddress(e.target.value)}
+                placeholder="Masukkan alamat lengkap Anda"
+                rows={3}
+                className={getInputClass("px-4 py-3 resize-none")}
+              />
+            </div>
+
+            {/* Tombol Batal & Simpan */}
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setActiveSubPage('menu')}
+                className={`flex-1 py-3 ${getRadiusClass('button', settings?.cardRadius)} text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 cursor-pointer`}
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                style={{
+                  backgroundColor: activeThemeColor,
+                  color: contrastColor,
+                  border: surfaceBorder,
+                }}
+                className={`flex-1 py-3 ${getRadiusClass('button', settings?.cardRadius)} text-xs font-bold shadow-xs cursor-pointer`}
+              >
+                Simpan Profil
+              </button>
+            </div>
+          </form>
+        ) : (
+          menuItems.map((item) => {
+            const IconComp = item.icon;
+            const isClay = settings?.uiStyle === 'clay';
+            let clayColorClass = 'clay-card';
+            if (item.id === 'tampilan') clayColorClass = 'clay-card-indigo';
+            else if (item.id === 'dompet') clayColorClass = 'clay-card-amber';
+            else if (item.id === 'kategori') clayColorClass = 'clay-card-rose';
+            else if (item.id === 'sumber') clayColorClass = 'clay-card-teal';
+            else if (item.id === 'cadangan') clayColorClass = 'clay-card-blue';
+            else if (item.id === 'ekspor') clayColorClass = 'clay-card-emerald';
+            else if (item.id === 'bahaya') clayColorClass = 'clay-card-rose';
+
+            const buttonBgClass = isClay
+              ? `${clayColorClass} text-slate-900 dark:text-white`
+              : 'bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/80 border border-slate-200/80 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700 shadow-none';
+
+            const iconContainerClass = isClay
+              ? 'bg-white/90 dark:bg-black/30 shadow-xs'
+              : item.iconColor;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={item.action}
+                className={`w-full flex items-center justify-between p-3.5 sm:p-4 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-2xl' : 'rounded-xl'} ${buttonBgClass} cursor-pointer text-left`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={`w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 ${settings?.cardRadius === 'sharp' ? 'rounded-none' : settings?.cardRadius === 'extra' ? 'rounded-xl' : 'rounded-lg'} flex items-center justify-center shrink-0 ${iconContainerClass}`}>
+                    <IconComp className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+                  </div>
+                  <span className={`text-xs sm:text-sm font-bold ${isClay ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-100'} truncate`}>
+                    {item.title}
+                  </span>
+                </div>
+                <ChevronRight className={`w-4 h-4 ${isClay ? 'text-slate-600 dark:text-slate-300' : 'text-slate-400'} shrink-0 ml-2`} />
+              </button>
+            );
+          })
+        )}
+      </div>
     </div>
   );
 };

@@ -2482,6 +2482,7 @@ export default function App() {
               kelolaSubPage === 'cadangan' ? t('menu_backup', settings.language || 'id') :
               kelolaSubPage === 'ekspor' ? t('menu_export', settings.language || 'id') :
               kelolaSubPage === 'bahaya' ? t('menu_danger', settings.language || 'id') :
+              kelolaSubPage === 'profil' ? (settings.language === 'en' ? 'Manage Profile' : 'Kelola Profil') :
               t('title_manage', settings.language || 'id')
             )}
             {activeTab === 'laporan' && t('rep_title', settings.language || 'id')}
